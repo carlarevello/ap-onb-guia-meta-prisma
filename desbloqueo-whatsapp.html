@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Conecta tu WhatsApp · AgendaPro · Asistente de IA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Google+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --am-brand:#6940E8;
+    --am-brand-dark:#4A28CC;
+    --am-brand-darker:#2E1A8A;
+    --am-navy:#1E1B3A;
+    --am-navy-deep:#0F0D24;
+    --am-accent:#FF6B57;
+    --am-ink:#0F1226;
+    --am-ink-soft:#3A3D52;
+    --am-muted:#6B6E85;
+    --am-border:#E1E0EC;
+    --am-bg:#FAFAFF;
+    --am-bg-alt:#F4F1FD;
+    --am-lilac:#EDEAFB;
+    --am-success:#14966E;
+    --wa-green:#25D366;
+    --wa-teal:#008069;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;font-family:'Google Sans','DM Sans',system-ui,-apple-system,sans-serif}
+  body{background:var(--am-bg);color:var(--am-ink);line-height:1.6;-webkit-font-smoothing:antialiased}
+  .kicker{text-transform:uppercase;letter-spacing:.16em;font-weight:600;font-size:11px}
+  .wrap{max-width:880px;margin:0 auto;padding:0 22px 70px}
+
+  /* HEADER */
+  header{
+    background-color:#4A28CC;
+    background-image:radial-gradient(ellipse at top left,#6940E8 0%,#4A28CC 48%,#2E1A8A 100%);
+    color:#fff;padding:46px 30px 64px;position:relative;overflow:hidden;text-align:center;
+  }
+  header .glow{position:absolute;top:-120px;right:-160px;width:520px;height:520px;border-radius:50%;
+    background:radial-gradient(circle,rgba(255,107,87,.35) 0%,transparent 65%);filter:blur(60px)}
+  header .chip{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.1);
+    border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(20px);color:#fff;
+    border-radius:999px;padding:7px 16px;font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;position:relative;z-index:1}
+  header .chip .dot{width:7px;height:7px;border-radius:50%;background:var(--am-accent)}
+  header h1{position:relative;z-index:1;font-size:38px;font-weight:600;letter-spacing:-.03em;line-height:1.08;margin:18px auto 12px;max-width:620px}
+  header h1 .acc{color:#FF8A78}
+  header p{position:relative;z-index:1;margin:0 auto;max-width:520px;font-size:16px;color:rgba(255,255,255,.82)}
+
+  /* INTRO */
+  .intro{background:#fff;border:1px solid var(--am-border);border-radius:22px;padding:24px 28px;
+    margin:-40px auto 22px;max-width:720px;position:relative;z-index:2;
+    box-shadow:0 22px 60px -34px rgba(46,26,138,.45)}
+  .intro .kicker{color:var(--am-brand);margin-bottom:8px}
+  .intro p{font-size:15.5px;color:var(--am-ink-soft)}
+  .intro strong{color:var(--am-ink);font-weight:600}
+
+  /* PREREQ */
+  .callout{display:flex;gap:14px;align-items:center;max-width:720px;margin:0 auto 40px;
+    background:linear-gradient(90deg,#FFE9E5 0%,#FFF4F1 100%);border:1px solid rgba(255,107,87,.28);
+    border-radius:16px;padding:16px 20px}
+  .callout .ic{flex:0 0 auto;width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(135deg,#6940E8,#FF6B57);color:#fff;font-size:20px}
+  .callout div{font-size:14.5px;color:var(--am-ink-soft)}
+  .callout strong{color:var(--am-ink);font-weight:600}
+
+  /* STEP CARD */
+  .step{background:#fff;border:1px solid var(--am-border);border-radius:24px;overflow:hidden;
+    margin-bottom:26px;box-shadow:0 18px 50px -38px rgba(46,26,138,.35);
+    display:grid;grid-template-columns:300px 1fr}
+  @media(max-width:720px){.step{grid-template-columns:1fr}}
+  .art{background:linear-gradient(180deg,#F4F1FD 0%,#EDEAFB 100%);display:flex;align-items:center;justify-content:center;
+    padding:34px 20px;border-right:1px solid var(--am-border)}
+  @media(max-width:720px){.art{border-right:none;border-bottom:1px solid var(--am-border);padding:34px}}
+  .body{padding:26px 30px 28px}
+  .step-head{display:flex;align-items:center;gap:14px;margin-bottom:6px}
+  .num{flex:0 0 auto;width:46px;height:46px;border-radius:14px;background:var(--am-brand);color:#fff;
+    font-weight:600;font-size:20px;display:flex;align-items:center;justify-content:center;
+    box-shadow:0 10px 26px -8px rgba(105,64,232,.5)}
+  .num.accent{background:var(--am-accent);box-shadow:0 10px 26px -8px rgba(255,107,87,.5)}
+  .step-head .kicker{color:var(--am-brand);display:block;margin-bottom:3px}
+  .step-head h2{font-size:20px;font-weight:600;letter-spacing:-.02em;color:var(--am-ink)}
+  ol.sub,ul.sub{margin:8px 0 0;padding-left:20px}
+  ol.sub li,ul.sub li{margin:9px 0;font-size:14.5px;color:var(--am-ink-soft)}
+  .sub strong{color:var(--am-ink);font-weight:600}
+  .path{background:var(--am-lilac);color:var(--am-brand-darker);border-radius:6px;padding:1px 8px;font-weight:600;font-size:13px;white-space:nowrap}
+  .note{font-size:13px;color:var(--am-muted);background:var(--am-bg);border-left:3px solid var(--am-brand);
+    padding:9px 13px;border-radius:0 8px 8px 0;margin:14px 0 0}
+  .wait{display:inline-flex;align-items:center;gap:8px;background:rgba(255,107,87,.12);color:#C04330;
+    border:1px solid rgba(255,107,87,.3);border-radius:999px;padding:7px 14px;font-weight:600;font-size:13px;
+    letter-spacing:.02em;margin-bottom:12px}
+
+  /* PHONE MOCKUP */
+  .phone{width:208px;height:418px;background:#1a1a1a;border-radius:34px;padding:9px;position:relative;
+    box-shadow:0 26px 50px -20px rgba(15,13,36,.5)}
+  .notch{position:absolute;top:14px;left:50%;transform:translateX(-50%);width:74px;height:18px;background:#1a1a1a;border-radius:12px;z-index:5}
+  .screen{width:100%;height:100%;border-radius:26px;overflow:hidden;display:flex;flex-direction:column;background:#EDEAF2}
+  .wa-top{padding:26px 14px 12px;display:flex;align-items:center;gap:9px;color:#fff}
+  .wa-top.teal{background:var(--wa-teal)} .wa-top.green{background:var(--wa-green)}
+  .wa-top .av{width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center;font-size:13px}
+  .wa-top .t1{font-size:11.5px;font-weight:600;line-height:1.1}
+  .wa-top .t2{font-size:8.5px;opacity:.85}
+  .scr-body{flex:1;padding:16px 14px;display:flex;flex-direction:column;align-items:center}
+  .cloud{width:78px;height:78px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;margin-top:14px;
+    box-shadow:0 8px 20px -8px rgba(0,128,105,.5)}
+  .row-card{width:100%;background:#fff;border-radius:12px;padding:10px 12px;display:flex;align-items:center;gap:9px;margin-top:14px}
+  .row-card .gic{width:22px;height:22px;border-radius:50%;border:1px solid #E0DDEA;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:11px;color:#4285F4}
+  .row-card .lbl{font-size:9.5px;color:#6B6E85}
+  .field{width:100%;background:#fff;border:1px solid #D9D5E6;border-radius:9px;padding:9px 11px;font-size:11px;color:#0F1226;margin-top:6px}
+  .found{width:100%;background:#fff;border-radius:12px;padding:11px 12px;margin-top:14px;display:flex;gap:9px;align-items:center}
+  .found .ck{width:26px;height:26px;border-radius:50%;background:#E2F5EE;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+  .found .f1{font-size:10px;font-weight:700;color:#0F1226}
+  .found .f2{font-size:8.5px;color:#6B6E85;line-height:1.3}
+  .wa-btn{margin-top:auto;width:100%;border-radius:999px;padding:11px 0;text-align:center;color:#fff;font-size:13px;font-weight:600}
+  .wa-btn.green{background:var(--wa-green)} .wa-btn.teal{background:var(--wa-teal)}
+  .codes{display:flex;gap:6px;margin-top:18px}
+  .codes span{width:24px;height:32px;border-radius:7px;background:#fff;border:1px solid #D9D5E6;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;color:#0F1226}
+  .codes span.on{border-color:var(--wa-green);border-width:1.6px}
+  .lock{width:74px;height:74px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;margin-top:20px}
+  .hint{font-size:9px;color:#6B6E85;margin-top:12px}
+
+  .os{font-size:13px;color:var(--am-brand-darker);margin:12px 0 -2px}
+  .num.green{background:var(--am-success);box-shadow:0 10px 26px -8px rgba(20,150,110,.5)}
+
+  /* COMPUTER + QR MOCKUP */
+  .computer{display:flex;flex-direction:column;align-items:center}
+  .browser{width:250px;background:#fff;border-radius:14px;overflow:hidden;border:1px solid var(--am-border);
+    box-shadow:0 26px 50px -20px rgba(15,13,36,.4)}
+  .br-bar{background:var(--am-lilac);padding:9px 12px;display:flex;align-items:center;gap:9px}
+  .br-dots{display:flex;gap:5px}
+  .br-dots i{width:8px;height:8px;border-radius:50%;display:block}
+  .br-url{flex:1;background:#fff;border-radius:999px;padding:4px 11px;font-size:8.5px;color:#6B6E85;display:flex;align-items:center;gap:5px}
+  .br-body{padding:18px 16px 22px;text-align:center}
+  .br-body .h{font-size:11.5px;font-weight:700;color:#0F1226}
+  .qr{width:120px;height:120px;margin:13px auto 0;display:block}
+  .br-scan{display:inline-flex;align-items:center;gap:6px;margin-top:13px;font-size:9px;color:#6B6E85;
+    background:var(--am-bg);border-radius:999px;padding:5px 11px}
+  .comp-neck{width:26px;height:11px;background:#D6D1E6}
+  .comp-base{width:78px;height:8px;background:#C9C4DB;border-radius:0 0 7px 7px}
+  .connect-btn{display:inline-flex;align-items:center;gap:9px;margin-top:16px;background:var(--am-brand);color:#fff;
+    text-decoration:none;font-weight:600;font-size:14px;padding:12px 22px;border-radius:12px;
+    box-shadow:0 12px 30px -10px rgba(105,64,232,.55)}
+  .connect-btn:hover{background:var(--am-brand-dark)}
+  .connect-btn .wa{width:22px;height:22px;background:var(--wa-green);border-radius:50%;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto}
+
+  /* TROUBLE */
+  .trouble{background:var(--am-navy);background-image:linear-gradient(180deg,#1E1B3A 0%,#0F0D24 100%);
+    border-radius:22px;padding:26px 30px;margin-top:8px;color:#fff;position:relative;overflow:hidden}
+  .trouble .glow{position:absolute;bottom:-100px;left:-60px;width:340px;height:340px;border-radius:50%;
+    background:radial-gradient(circle,rgba(105,64,232,.3) 0%,transparent 70%);filter:blur(60px)}
+  .trouble .kicker{color:#B4A8FF;position:relative;z-index:1}
+  .trouble h2{font-size:20px;font-weight:600;letter-spacing:-.02em;margin:6px 0 4px;position:relative;z-index:1}
+  .trouble ul{list-style:none;margin:14px 0 0;position:relative;z-index:1;display:flex;flex-direction:column;gap:11px}
+  .trouble li{display:flex;gap:11px;font-size:14px;color:rgba(255,255,255,.82);line-height:1.45}
+  .trouble li .b{flex:0 0 auto;width:22px;height:22px;border-radius:7px;background:rgba(255,255,255,.1);
+    border:1px solid rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center;font-size:11px;margin-top:1px}
+
+  /* CTA */
+  .cta{background-color:#7F54EC;background-image:linear-gradient(120deg,#6940E8 0%,#9B6FEF 52%,#FF6B57 120%);
+    border-radius:22px;padding:30px 32px;margin-top:22px;text-align:center;position:relative;overflow:hidden}
+  .cta .glow{position:absolute;bottom:-150px;right:-90px;width:520px;height:520px;border-radius:50%;
+    background:radial-gradient(circle,rgba(255,255,255,.18) 0%,transparent 70%);filter:blur(70px)}
+  .cta h3{position:relative;z-index:1;color:#fff;font-size:22px;font-weight:600;letter-spacing:-.02em;margin-bottom:8px}
+  .cta p{position:relative;z-index:1;color:rgba(255,255,255,.88);font-size:14.5px;max-width:460px;margin:0 auto}
+  .cta strong{color:#FFE9E5;font-weight:600}
+
+  footer{text-align:center;color:var(--am-muted);font-size:12.5px;margin-top:30px;letter-spacing:.04em}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="glow"></div>
+  <div class="chip"><span class="dot"></span>AgendaPro · Asistente de IA</div>
+  <h1>Conecta tu número de WhatsApp <span class="acc">en 4 pasos</span></h1>
+  <p>Así dejas tu número listo para que conectemos tu asistente de inteligencia artificial.</p>
+</header>
+
+<div class="wrap">
+
+  <div class="intro">
+    <span class="kicker">Antes de empezar</span>
+    <p>Para conectar tu número a AgendaPro primero hay que <strong>liberarlo de la app de WhatsApp Business</strong>: lo movemos un momento a WhatsApp personal y después vuelve a Business. <strong>No pierdes tus chats</strong> — haces una copia de seguridad en cada etapa.</p>
+  </div>
+
+  <div class="callout">
+    <div class="ic">📱</div>
+    <div>Realiza todo este procedimiento <strong>desde el celular que tiene el chip del número que vamos a conectar</strong>.</div>
+  </div>
+
+  <!-- PASO 1 -->
+  <div class="step">
+    <div class="art">
+      <div class="phone">
+        <div class="notch"></div>
+        <div class="screen">
+          <div class="wa-top teal">
+            <div class="av">🟢</div>
+            <div><div class="t1">WhatsApp Business</div><div class="t2">Copia de seguridad</div></div>
+          </div>
+          <div class="scr-body">
+            <div class="cloud">
+              <svg width="40" height="40" viewBox="0 0 24 24" fill="none"><path d="M6.5 19a4.5 4.5 0 0 1-1-8.9A6 6 0 0 1 17.5 9a4 4 0 0 1 .5 8H6.5Z" fill="#25D366"/><path d="M9.2 13.3l2 2 3.6-3.8" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+            </div>
+            <div class="row-card"><div class="gic">G</div><div class="lbl">Cuenta de Google asociada</div></div>
+            <div class="wa-btn green">Guardar</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="body">
+      <div class="step-head"><div class="num">1</div><div><span class="kicker">Paso 1</span><h2>Crea la copia de seguridad de WhatsApp Business</h2></div></div>
+      <p class="os"><strong>Android</strong></p>
+      <ol class="sub">
+        <li>Toca el ícono de menú (tres puntos verticales ⋮) &gt; <span class="path">Ajustes</span>.</li>
+        <li>Toca <span class="path">Chats</span> &gt; <span class="path">Copia de seguridad</span>.</li>
+        <li>Toca <span class="path">Guardar</span>.</li>
+        <li>Es importante que haya una <strong>cuenta de Google asociada</strong>.</li>
+      </ol>
+      <p class="os"><strong>iPhone</strong></p>
+      <ol class="sub">
+        <li>Toca <span class="path">Configuración</span> (abajo a la derecha) &gt; <span class="path">Chats</span> &gt; <span class="path">Copia de seguridad</span>.</li>
+        <li>Toca <span class="path">Realizar copia ahora</span>.</li>
+        <li>Es importante tener <strong>iCloud activado</strong> con tu cuenta de Apple y espacio libre.</li>
+      </ol>
+      <p class="note">Este proceso puede durar unos minutos en guardar. Espera a que termine antes de continuar.</p>
+    </div>
+  </div>
+
+  <!-- PASO 2 -->
+  <div class="step">
+    <div class="art">
+      <div class="phone">
+        <div class="notch"></div>
+        <div class="screen">
+          <div class="wa-top green">
+            <div class="av">✓</div>
+            <div><div class="t1">WhatsApp</div><div class="t2">Restaurar copia</div></div>
+          </div>
+          <div class="scr-body">
+            <div class="field">+ 56 9 ····  ····</div>
+            <div class="found">
+              <div class="ck"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M20 6 9 17l-5-5" stroke="#14966E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+              <div><div class="f1">Copia encontrada</div><div class="f2">Chats e imágenes listos<br>para restaurar</div></div>
+            </div>
+            <div class="wa-btn teal">Restaurar</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="body">
+      <div class="step-head"><div class="num">2</div><div><span class="kicker">Paso 2 · una vez completada la copia</span><h2>Pasa la cuenta a WhatsApp personal</h2></div></div>
+      <ol class="sub">
+        <li>Descarga <strong>WhatsApp personal</strong> en el mismo teléfono.</li>
+        <li>Abre la app.</li>
+        <li>Lee y acepta las <strong>Condiciones del servicio</strong> de WhatsApp Messenger.</li>
+        <li>Ingresa el número de teléfono vinculado a tu cuenta de WhatsApp Business. Luego, toca <span class="path">Siguiente</span>.</li>
+        <li>Para recibir una llamada de WhatsApp y verificar tu número, toca <span class="path">Continuar</span>. También puedes verificarlo por SMS: toca <span class="path">Verificar con SMS</span> e ingresa el código de <strong>6 dígitos</strong> que figura en el mensaje que recibirás.</li>
+        <li>Toca <span class="path">Continuar</span> &gt; <span class="path">Permitir</span> &gt; <span class="path">Permitir</span> para que WhatsApp Messenger acceda a tus contactos, fotos y otros archivos multimedia.</li>
+        <li>WhatsApp Messenger buscará la copia de seguridad más reciente (en Google Drive si usas Android, en iCloud si usas iPhone) de la información de tu cuenta de WhatsApp Business.</li>
+        <li>Toca <span class="path">Restaurar</span> para importar estos datos a WhatsApp Messenger.</li>
+        <li>Toca <span class="path">Siguiente</span>.</li>
+        <li>Ingresa tu nombre y, luego, toca <span class="path">Siguiente</span>.</li>
+      </ol>
+    </div>
+  </div>
+
+  <!-- PASO 3 -->
+  <div class="step">
+    <div class="art">
+      <div class="phone">
+        <div class="notch"></div>
+        <div class="screen">
+          <div class="wa-top teal">
+            <div class="av">💬</div>
+            <div><div class="t1">WhatsApp Business</div><div class="t2">Verifica tu número</div></div>
+          </div>
+          <div class="scr-body">
+            <div class="codes"><span class="on">1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span></div>
+            <div class="lock">
+              <svg width="34" height="34" viewBox="0 0 24 24" fill="none"><rect x="5" y="10" width="14" height="10" rx="2.5" fill="#008069"/><path d="M8 10V8a4 4 0 0 1 8 0v2" stroke="#008069" stroke-width="2" fill="none"/><circle cx="12" cy="15" r="1.6" fill="#fff"/></svg>
+            </div>
+            <div class="hint">Código enviado por SMS</div>
+            <div class="wa-btn teal" style="background:#fff;color:#008069;border:1.5px solid #008069">Llámame</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="body">
+      <div class="step-head"><div class="num accent">3</div><div><span class="kicker" style="color:#C04330">Paso 3</span><h2>Vuelve a WhatsApp Business</h2></div></div>
+      <div class="wait">⏱ Espera 24 horas antes de este paso</div>
+      <p style="font-size:13.5px;color:var(--am-muted);margin:0 0 4px">Meta puede tardar en actualizar tus configuraciones; por eso recomendamos esperar 24 horas antes de continuar.</p>
+      <ol class="sub">
+        <li>Vuelve a crear una <strong>copia de seguridad</strong>, esta vez del <strong>WhatsApp personal</strong> (igual que en el paso 1).</li>
+        <li>Una vez guardada, vuelve a la aplicación de <strong>WhatsApp Business</strong>.</li>
+        <li>Ingresa tu número de teléfono: en la lista desplegable, elige tu país (el código del país que elijas aparecerá automáticamente en el campo de la izquierda).</li>
+        <li>Ingresa tu número de teléfono en la casilla de la derecha. <strong>No agregues ceros</strong> antes del número de teléfono.</li>
+        <li>Toca <span class="path">OK</span> para recibir un código de registro. Si se te indica, también puedes tocar el botón <span class="path">Llámame</span> para recibir el código mediante una llamada telefónica.</li>
+        <li>Ingresa el <strong>código de registro de 6 dígitos</strong> que recibiste por mensaje SMS o por llamada.</li>
+      </ol>
+      <p class="note">Si no recibes el código de 6 dígitos por SMS, espera a que se complete la barra de progreso y vuelve a intentarlo (este proceso puede demorar hasta 10 minutos). Si se acaba el tiempo y no recibiste el código, aparecerá la opción para solicitar una llamada: elige <strong>Llámame</strong>; cuando contestes, una voz automatizada te dirá un código de registro de 6 dígitos. Ingresa este código en la aplicación WhatsApp Business.</p>
+    </div>
+  </div>
+
+  <!-- PASO 4 -->
+  <div class="step">
+    <div class="art">
+      <div class="computer">
+        <div class="browser">
+          <div class="br-bar">
+            <div class="br-dots"><i style="background:#FF6B57"></i><i style="background:#FFC24B"></i><i style="background:#14966E"></i></div>
+            <div class="br-url">🔒 channels.agendapro.com</div>
+          </div>
+          <div class="br-body">
+            <div class="h">Escanea para conectar</div>
+            <svg class="qr" viewBox="0 0 100 100" role="img" aria-label="Código QR de conexión">
+              <rect x="0" y="0" width="100" height="100" rx="8" fill="#fff"/>
+              <!-- finders -->
+              <g>
+                <rect x="6" y="6" width="26" height="26" rx="4" fill="#0F1226"/><rect x="11" y="11" width="16" height="16" rx="2.5" fill="#fff"/><rect x="15" y="15" width="8" height="8" rx="1.5" fill="#0F1226"/>
+                <rect x="68" y="6" width="26" height="26" rx="4" fill="#0F1226"/><rect x="73" y="11" width="16" height="16" rx="2.5" fill="#fff"/><rect x="77" y="15" width="8" height="8" rx="1.5" fill="#0F1226"/>
+                <rect x="6" y="68" width="26" height="26" rx="4" fill="#0F1226"/><rect x="11" y="73" width="16" height="16" rx="2.5" fill="#fff"/><rect x="15" y="77" width="8" height="8" rx="1.5" fill="#0F1226"/>
+              </g>
+              <!-- modules -->
+              <g fill="#0F1226">
+                <rect x="40" y="8" width="7" height="7" rx="1.4"/><rect x="56" y="8" width="7" height="7" rx="1.4"/>
+                <rect x="48" y="16" width="7" height="7" rx="1.4"/><rect x="40" y="24" width="7" height="7" rx="1.4"/>
+                <rect x="12" y="40" width="7" height="7" rx="1.4"/><rect x="24" y="40" width="7" height="7" rx="1.4"/>
+                <rect x="40" y="40" width="7" height="7" rx="1.4"/><rect x="56" y="40" width="7" height="7" rx="1.4"/><rect x="72" y="40" width="7" height="7" rx="1.4"/><rect x="87" y="40" width="7" height="7" rx="1.4"/>
+                <rect x="12" y="56" width="7" height="7" rx="1.4"/><rect x="48" y="52" width="7" height="7" rx="1.4"/><rect x="64" y="52" width="7" height="7" rx="1.4"/><rect x="87" y="56" width="7" height="7" rx="1.4"/>
+                <rect x="40" y="64" width="7" height="7" rx="1.4"/><rect x="56" y="64" width="7" height="7" rx="1.4"/><rect x="72" y="64" width="7" height="7" rx="1.4"/>
+                <rect x="40" y="76" width="7" height="7" rx="1.4"/><rect x="60" y="76" width="7" height="7" rx="1.4"/><rect x="72" y="76" width="7" height="7" rx="1.4"/><rect x="87" y="76" width="7" height="7" rx="1.4"/>
+                <rect x="40" y="88" width="7" height="7" rx="1.4"/><rect x="56" y="88" width="7" height="7" rx="1.4"/><rect x="72" y="88" width="7" height="7" rx="1.4"/>
+              </g>
+            </svg>
+            <div class="br-scan"><span>📲</span> Escanea con el celular del número</div>
+          </div>
+        </div>
+        <div class="comp-neck"></div>
+        <div class="comp-base"></div>
+      </div>
+    </div>
+    <div class="body">
+      <div class="step-head"><div class="num green">4</div><div><span class="kicker" style="color:#14966E">Paso 4 · Final</span><h2>Conecta con AgendaPro</h2></div></div>
+      <div class="wait" style="background:rgba(105,64,232,.1);color:#4A28CC;border-color:rgba(105,64,232,.25)">💻 Este paso se hace desde un computador</div>
+      <ol class="sub">
+        <li>Desde un <strong>computador</strong>, abre el <strong>enlace de conexión</strong> que te compartimos por separado.</li>
+        <li>En la pantalla del computador aparecerá un <strong>código QR</strong>.</li>
+        <li>Escanéalo <strong>con el mismo celular que tiene el chip del número a conectar</strong>. En ese teléfono abre WhatsApp Business &gt; menú (tres puntos verticales ⋮ en Android, <span class="path">Configuración</span> en iPhone) &gt; <span class="path">Dispositivos vinculados</span> &gt; <span class="path">Vincular un dispositivo</span>, y apunta la cámara al código QR de la pantalla.</li>
+        <li><strong>Avísanos antes de cerrar la ventana.</strong> Terminamos juntos la conexión: confirmar, dejar listo el pago de los mensajes y probar que tu asistente responde.</li>
+      </ol>
+      <p class="note">El enlace de conexión es único para tu cuenta y te lo enviamos por separado. Ábrelo en el computador; el código QR se escanea desde el celular del número que estás conectando.</p>
+    </div>
+  </div>
+
+  <!-- TROUBLE -->
+  <div class="trouble">
+    <div class="glow"></div>
+    <span class="kicker">Si algo no funciona</span>
+    <h2>Soluciones rápidas</h2>
+    <ul>
+      <li><span class="b">1</span><span>Apaga tu teléfono, espera 30 segundos y vuelve a encenderlo.</span></li>
+      <li><span class="b">2</span><span>Actualiza WhatsApp Business a la versión más reciente desde la tienda de aplicaciones.</span></li>
+      <li><span class="b">3</span><span><b style="color:#fff">No desinstales WhatsApp Business ni elimines tu cuenta sin hablar antes con nosotros.</b> Si tu número sigue conectado a otra plataforma, desinstalar puede bloquearlo. Si te lo indicamos, primero haz la copia de seguridad del paso 1 y después reinstala la versión más reciente.</span></li>
+    </ul>
+  </div>
+
+  <!-- CTA -->
+  <div class="cta">
+    <div class="glow"></div>
+    <h3>¿Necesitas ayuda con algún paso?</h3>
+    <p><strong>Escríbenos y te acompañamos</strong> en cada parte del proceso para dejar tu asistente funcionando.</p>
+  </div>
+
+  <footer>AgendaPro · Asistente de IA · Conexión de WhatsApp</footer>
+
+</div>
+</body>
+</html>

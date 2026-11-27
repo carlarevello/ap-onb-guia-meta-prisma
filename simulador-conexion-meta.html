@@ -1,0 +1,1234 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simulador · Conexión con Meta por Coexistence</title>
+<style>
+@import url('https://api.fontshare.com/v2/css?f[]=clash-display@300,400,500,600&display=swap');
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+    --navy: #1D1D3D;
+    --navy-light: #9DA1CA;
+    --morado: #812DF2;
+    --morado-light: #D5B6FF;
+    --rosa: #FB23C3;
+    --azul: #0989E9;
+    --naranja: #FF7A59;
+    --gris: #F5F5F5;
+    --meta-blue: #0064E0;
+    --meta-blue-btn: #1B74E4;
+    --meta-text: #1c2b33;
+    --meta-muted: #465a69;
+    --meta-border: #ccd6dd;
+    --meta-green: #31a24c;
+}
+
+body { font-family: 'Clash Display', sans-serif; background: var(--navy); min-height: 100vh; }
+
+/* ============ MENU ============ */
+#menu {
+    min-height: 100vh; display: flex; flex-direction: column;
+    justify-content: center; align-items: center; padding: 40px;
+    background: radial-gradient(ellipse at 10% 10%, rgba(129,45,242,0.4) 0%, transparent 50%),
+                radial-gradient(ellipse at 90% 80%, rgba(9,137,233,0.3) 0%, transparent 50%),
+                radial-gradient(ellipse at 85% 20%, rgba(251,35,195,0.2) 0%, transparent 40%),
+                var(--navy);
+}
+#menu .label {
+    font-size: 12px; font-weight: 500; text-transform: uppercase;
+    letter-spacing: 3px; color: var(--morado-light); margin-bottom: 16px;
+}
+#menu h1 { color: #fff; font-size: 40px; font-weight: 600; margin-bottom: 10px; text-align: center; }
+#menu .sub { color: var(--navy-light); font-size: 19px; font-weight: 300; margin-bottom: 44px; text-align: center; max-width: 640px; line-height: 1.5; }
+.cases { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 300px)); gap: 16px; justify-content: center; max-width: 1000px; }
+.case-card {
+    background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 14px; padding: 24px; cursor: pointer; transition: all 0.15s;
+    color: #fff;
+}
+.case-card:hover { background: rgba(255,255,255,0.1); transform: translateY(-2px); }
+.case-card .tag {
+    font-size: 10px; font-weight: 500; text-transform: uppercase; letter-spacing: 1.5px;
+    padding: 3px 10px; border-radius: 4px; display: inline-block; margin-bottom: 12px;
+}
+.tag-feliz { background: rgba(9,137,233,0.25); color: #59C2FF; }
+.tag-desvio { background: rgba(255,122,89,0.2); color: #FFB390; }
+.tag-facil { background: rgba(129,45,242,0.25); color: var(--morado-light); }
+.case-card h3 { font-size: 19px; font-weight: 500; margin-bottom: 8px; line-height: 1.25; }
+.case-card p { font-size: 14px; font-weight: 300; color: var(--navy-light); line-height: 1.45; }
+
+/* ============ SIM STAGE ============ */
+#stage { display: none; min-height: 100vh; background: #f0f2f5; position: relative; }
+#topbar {
+    background: var(--navy); color: #fff; padding: 10px 20px;
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 14px; position: sticky; top: 0; z-index: 50;
+}
+#topbar .case-name { font-weight: 500; letter-spacing: 0.5px; }
+#topbar .case-name span { color: var(--morado-light); text-transform: uppercase; font-size: 11px; letter-spacing: 2px; margin-right: 10px; }
+#topbar button {
+    background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2);
+    color: #fff; border-radius: 8px; padding: 6px 14px; cursor: pointer;
+    font-family: inherit; font-size: 13px;
+}
+#topbar button:hover { background: rgba(255,255,255,0.2); }
+
+#popup-area { display: flex; justify-content: center; align-items: flex-start; padding: 48px 20px 80px; }
+
+/* ============ META POPUP (system font, cloned) ============ */
+.meta-popup {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fff; border-radius: 10px; width: 860px; max-width: 96vw;
+    box-shadow: 0 12px 28px rgba(0,0,0,0.2), 0 2px 4px rgba(0,0,0,0.1);
+    overflow: hidden; color: var(--meta-text);
+}
+.meta-header {
+    display: flex; align-items: center; gap: 12px;
+    padding: 14px 20px; background: #f7f8fa; border-bottom: 1px solid #e4e6eb;
+}
+.meta-logo { display: flex; align-items: center; gap: 10px; }
+.meta-logo svg { display: block; }
+.app-chip {
+    width: 28px; height: 28px; border-radius: 5px; background: var(--navy);
+    color: #fff; font-size: 7px; font-weight: 700; display: flex;
+    align-items: center; justify-content: center; text-align: center; line-height: 1.1;
+    font-family: inherit;
+}
+.meta-header .spacer { flex: 1; }
+.meta-avatar {
+    width: 28px; height: 28px; border-radius: 50%; background: #d8dce1;
+    position: relative;
+}
+.meta-avatar::after {
+    content: ''; position: absolute; right: -3px; bottom: -3px; width: 14px; height: 14px;
+    border-radius: 50%; background: #1877F2 url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="white"><path d="M13.5 21v-8h2.7l.4-3.1h-3.1V7.9c0-.9.3-1.5 1.6-1.5h1.6V3.6c-.3 0-1.3-.1-2.4-.1-2.4 0-4 1.4-4 4.1v2.3H7.6V13h2.7v8h3.2z"/></svg>') center/9px no-repeat;
+    border: 2px solid #f7f8fa;
+}
+.meta-close-x {
+    background: none; border: none; font-size: 20px; color: #65676b; cursor: pointer;
+    margin-left: 10px; line-height: 1; padding: 4px 8px; border-radius: 50%;
+}
+.meta-close-x:hover { background: #e4e6eb; }
+
+.meta-body { display: flex; min-height: 560px; }
+.meta-stepper { padding: 28px 0 28px 22px; display: flex; flex-direction: column; align-items: center; gap: 0; }
+.step-dot {
+    width: 22px; height: 22px; border-radius: 50%; border: 2px solid #ccd6dd;
+    background: #fff; flex-shrink: 0;
+}
+.step-dot.current { border-color: var(--meta-blue-btn); }
+.step-dot.done {
+    border-color: var(--meta-green); background: var(--meta-green);
+    position: relative;
+}
+.step-dot.done::after {
+    content: ''; position: absolute; inset: 0;
+    background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="white"><path d="M9 16.2l-3.5-3.5L4 14.2 9 19.2 20 8.2l-1.4-1.4z"/></svg>') center/12px no-repeat;
+}
+.step-line { width: 2px; height: 26px; background: #e4e6eb; }
+
+.meta-content { flex: 1; padding: 32px 44px 24px 34px; display: flex; flex-direction: column; }
+.meta-content h2 {
+    font-size: 17px; font-weight: 700; margin-bottom: 8px; color: var(--meta-text);
+    font-family: inherit; letter-spacing: 0;
+}
+.meta-content .desc { font-size: 14px; color: var(--meta-muted); line-height: 1.45; margin-bottom: 22px; }
+.meta-field-label { font-size: 14px; font-weight: 600; margin-bottom: 6px; display: block; }
+.meta-input, .meta-select {
+    font-family: inherit; width: 100%; font-size: 15px; padding: 11px 12px;
+    border: 1px solid var(--meta-border); border-radius: 8px; margin-bottom: 18px;
+    color: var(--meta-text); background: #fff; outline: none; appearance: auto;
+}
+.meta-input:focus, .meta-select:focus { border-color: var(--meta-blue-btn); box-shadow: 0 0 0 1px var(--meta-blue-btn); }
+.meta-input:disabled { background: #f0f2f5; color: #65676b; }
+.meta-input.error-border { border-color: #dc3545; box-shadow: 0 0 0 1px #dc3545; }
+.optional { color: #8a949c; font-weight: 400; }
+.meta-check { display: flex; align-items: center; gap: 10px; font-size: 14px; margin-bottom: 18px; }
+.meta-check input { width: 18px; height: 18px; }
+.add-address {
+    font-family: inherit; background: #f0f2f5; border: none; border-radius: 8px;
+    padding: 10px 14px; font-size: 14px; font-weight: 600; cursor: pointer; color: var(--meta-text);
+    align-self: flex-start;
+}
+.meta-footer {
+    display: flex; align-items: center; gap: 10px; margin-top: auto; padding-top: 26px;
+    font-size: 13px; color: var(--meta-muted);
+}
+.meta-footer .links { flex: 1; }
+.meta-footer .links a { color: var(--meta-blue-btn); text-decoration: none; }
+.btn-meta {
+    font-family: inherit; font-size: 15px; font-weight: 600; border-radius: 8px;
+    padding: 10px 22px; cursor: pointer; border: none;
+}
+.btn-secondary { background: #fff; border: 1px solid var(--meta-border); color: var(--meta-text); }
+.btn-secondary:hover { background: #f0f2f5; }
+.btn-primary { background: var(--meta-blue-btn); color: #fff; }
+.btn-primary:hover { background: #1663c7; }
+.btn-primary:disabled { background: #a8c7f0; cursor: default; }
+.btn-green { background: #2e7d4f; color: #fff; display: inline-flex; align-items: center; gap: 8px; }
+.btn-green:hover { background: #276a43; }
+
+.phone-row { display: flex; gap: 10px; margin-bottom: 8px; }
+.phone-row .meta-select { width: 150px; margin-bottom: 0; }
+.phone-row .meta-input { flex: 1; margin-bottom: 0; }
+.phone-hint { font-size: 12.5px; color: var(--meta-muted); line-height: 1.4; margin-top: 8px; }
+.meta-alert {
+    position: relative; background: #fff; border: 1px solid #dadde1;
+    border-radius: 8px; padding: 16px 22px 10px 18px; margin-top: 18px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08); overflow: hidden;
+}
+.meta-alert::before {
+    content: ''; position: absolute; right: 0; top: 0; bottom: 0; width: 5px; background: #b3261e;
+}
+.ma-head { display: flex; gap: 11px; align-items: flex-start; }
+.ma-head svg { flex-shrink: 0; margin-top: 1px; }
+.ma-title { font-size: 14px; font-weight: 700; color: #1c2b33; margin-bottom: 4px; }
+.ma-body { font-size: 13.5px; color: #1c2b33; line-height: 1.5; }
+.ma-body a { color: var(--meta-blue-btn); text-decoration: none; }
+.ma-code { font-size: 12.5px; color: #65676b; margin: 10px 0 2px; }
+.ma-helpful {
+    display: flex; gap: 16px; align-items: center; padding: 9px 0;
+    font-size: 13px; font-weight: 600; color: #1c2b33;
+}
+.ma-helpful svg { cursor: pointer; }
+.ma-divider { border-top: 1px solid #e4e6eb; }
+.ma-report { padding: 10px 0 4px; font-size: 13.5px; }
+.ma-report a { color: var(--meta-blue-btn); text-decoration: none; }
+.input-err-wrap { position: relative; flex: 1; display: flex; }
+.input-err-wrap .meta-input { width: 100%; }
+.err-badge { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); pointer-events: none; }
+
+/* portfolio custom dropdown */
+.pf-select {
+    position: relative; border: 1px solid var(--meta-border); border-radius: 8px;
+    padding: 8px 12px; margin-bottom: 18px; display: flex; align-items: center; gap: 10px;
+    cursor: pointer; user-select: none; background: #fff;
+}
+.pf-select:hover { border-color: #8a949c; }
+.pf-select .pf-name { flex: 1; font-size: 15px; color: var(--meta-text); }
+.pf-select .pf-name.placeholder { color: #8a949c; }
+.pf-avatar {
+    width: 28px; height: 28px; border-radius: 5px; background: #99a2ab;
+    color: #fff; font-size: 14px; font-weight: 600;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.pf-menu {
+    position: absolute; top: calc(100% + 4px); left: 0; right: 0; z-index: 10;
+    background: #fff; border-radius: 8px; box-shadow: 0 4px 18px rgba(0,0,0,0.25);
+    padding: 6px 0; max-height: 220px; overflow-y: auto;
+}
+.pf-option { display: flex; align-items: center; gap: 10px; padding: 9px 14px; font-size: 15px; color: var(--meta-text); }
+.pf-option:hover { background: #f0f2f5; }
+.pf-option.create { color: var(--meta-blue-btn); font-weight: 600; }
+.pf-option.create .pf-plus {
+    width: 28px; height: 28px; border-radius: 5px; background: #e7f0fd;
+    display: flex; align-items: center; justify-content: center; font-size: 20px; color: var(--meta-blue-btn);
+}
+.pf-option.muted { color: #8a949c; cursor: default; }
+.pf-option.muted:hover { background: none; }
+
+.qr-wrap { display: flex; flex-direction: column; align-items: center; margin: 6px 0 14px; }
+#qr-canvas { width: 240px; height: 240px; image-rendering: pixelated; }
+.qr-steps { font-size: 13.5px; color: var(--meta-text); line-height: 1.5; }
+.qr-steps b { font-weight: 700; }
+.qr-steps .qs-title { font-weight: 700; margin-bottom: 4px; }
+
+.success-wrap { text-align: center; padding-top: 30px; }
+.success-icon { position: relative; width: 120px; height: 120px; margin: 0 auto 26px; }
+.success-icon .circle {
+    width: 84px; height: 84px; border-radius: 50%; background: #a3c4f7;
+    position: absolute; top: 18px; left: 18px;
+    display: flex; align-items: center; justify-content: center;
+}
+.success-icon .circle svg { width: 42px; height: 42px; }
+.confetti { position: absolute; border-radius: 3px; }
+.success-wrap h2 { font-size: 20px !important; margin-bottom: 10px; }
+.success-wrap .desc a { color: var(--meta-blue-btn); text-decoration: none; }
+
+/* error screen inside popup */
+.error-wrap { text-align: center; padding-top: 40px; max-width: 520px; margin: 0 auto; }
+.error-icon {
+    width: 72px; height: 72px; border-radius: 50%; background: #fde8ea;
+    display: flex; align-items: center; justify-content: center; margin: 0 auto 22px;
+}
+.error-icon svg { width: 36px; height: 36px; }
+.error-wrap h2 { font-size: 18px !important; margin-bottom: 10px; }
+.error-wrap .desc { margin-bottom: 8px; }
+
+/* spinner */
+.spin-wrap { text-align: center; padding-top: 90px; }
+.spinner {
+    width: 44px; height: 44px; border: 4px solid #e4e6eb; border-top-color: var(--meta-blue-btn);
+    border-radius: 50%; margin: 0 auto 18px; animation: spin 0.9s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.spin-wrap p { font-size: 14px; color: var(--meta-muted); }
+
+/* ============ PHONE MOCK (QR scan) ============ */
+#phone-helper {
+    position: fixed; right: 26px; bottom: 20px; z-index: 60; display: none;
+    font-family: 'Clash Display', sans-serif; text-align: center;
+}
+#phone-helper .ph-title {
+    font-size: 11px; text-transform: uppercase; letter-spacing: 2px;
+    color: var(--morado-light); margin-bottom: 10px; font-weight: 500;
+    background: var(--navy); border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 8px; padding: 8px 12px; display: inline-block;
+}
+.phone-frame {
+    width: 272px; height: 560px; background: #111; border-radius: 34px;
+    padding: 9px; box-shadow: 0 14px 40px rgba(0,0,0,0.5); margin: 0 auto;
+}
+.phone-screen {
+    width: 100%; height: 100%; border-radius: 26px; overflow: hidden;
+    background: #fff; position: relative; display: flex; flex-direction: column;
+    font-family: Roboto, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+    text-align: left;
+}
+.wa-header {
+    background: #075E54; color: #fff; padding: 14px 12px 8px;
+    display: flex; align-items: center; gap: 14px;
+}
+.wa-header .wa-title { font-size: 16.5px; font-weight: 500; flex: 1; }
+.wa-header svg { display: block; }
+.wa-icon-btn { background: none; border: none; padding: 4px; cursor: pointer; position: relative; }
+.wa-tabs { background: #075E54; display: flex; color: rgba(255,255,255,0.7); font-size: 12px; font-weight: 500; }
+.wa-tabs div { flex: 1; text-align: center; padding: 9px 0; letter-spacing: 0.5px; }
+.wa-tabs .on { color: #fff; border-bottom: 3px solid #25D366; }
+.wa-chats { flex: 1; overflow: hidden; background: #fff; }
+.wa-chat-row { display: flex; gap: 11px; padding: 11px 13px; align-items: center; }
+.wa-chat-row .av { width: 44px; height: 44px; border-radius: 50%; background: #d5dbe0; flex-shrink: 0; }
+.wa-chat-row .lines { flex: 1; }
+.wa-chat-row .l1 { height: 10px; width: 60%; background: #d9dee2; border-radius: 5px; margin-bottom: 7px; }
+.wa-chat-row .l2 { height: 8px; width: 85%; background: #eceff1; border-radius: 4px; }
+.wa-fab {
+    position: absolute; right: 14px; bottom: 16px; width: 50px; height: 50px;
+    border-radius: 16px; background: #25D366; display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.25);
+}
+.pulse-target { animation: pulsehint 1.4s ease-out infinite; border-radius: 50%; }
+@keyframes pulsehint {
+    0% { box-shadow: 0 0 0 0 rgba(129,45,242,0.65); }
+    70% { box-shadow: 0 0 0 12px rgba(129,45,242,0); }
+    100% { box-shadow: 0 0 0 0 rgba(129,45,242,0); }
+}
+.wa-menu {
+    position: absolute; top: 10px; right: 8px; background: #fff; border-radius: 8px;
+    box-shadow: 0 4px 18px rgba(0,0,0,0.3); padding: 7px 0; z-index: 5; min-width: 195px;
+}
+.wa-menu div { padding: 12px 18px; font-size: 14px; color: #1c2b33; cursor: pointer; }
+.wa-menu div:hover { background: #f0f2f5; }
+.wa-menu div.hint { position: relative; }
+.wa-menu div.hint::after {
+    content: ''; position: absolute; inset: 4px 6px; border: 2px solid var(--morado);
+    border-radius: 8px; animation: pulsehint 1.4s ease-out infinite; pointer-events: none;
+}
+.wa-devices-body { flex: 1; padding: 26px 20px; text-align: center; display: flex; flex-direction: column; align-items: center; }
+.wa-devices-body h4 { font-size: 16px; color: #1c2b33; font-weight: 500; margin: 18px 0 8px; }
+.wa-devices-body p { font-size: 12.5px; color: #667781; line-height: 1.5; margin-bottom: 22px; }
+.wa-link-btn {
+    background: #00A884; color: #fff; border: none; border-radius: 22px;
+    font-size: 14px; font-weight: 500; padding: 11px 24px; cursor: pointer;
+    font-family: inherit;
+}
+.wa-scan { flex: 1; background: #000; position: relative; display: flex; flex-direction: column; align-items: center; }
+.wa-scan .scan-top { color: #fff; font-size: 13.5px; padding: 22px 20px 14px; text-align: center; }
+.scan-window { position: relative; width: 196px; height: 196px; margin-top: 8px; }
+.scan-window .qr-bg { position: absolute; inset: 8px; background: #fff; display: flex; align-items: center; justify-content: center; }
+.scan-window canvas { width: 164px; height: 164px; image-rendering: pixelated; }
+.scan-corner { position: absolute; width: 34px; height: 34px; border: 4px solid #fff; }
+.sc-tl { top: 0; left: 0; border-right: none; border-bottom: none; border-radius: 8px 0 0 0; }
+.sc-tr { top: 0; right: 0; border-left: none; border-bottom: none; border-radius: 0 8px 0 0; }
+.sc-bl { bottom: 0; left: 0; border-right: none; border-top: none; border-radius: 0 0 0 8px; }
+.sc-br { bottom: 0; right: 0; border-left: none; border-top: none; border-radius: 0 0 8px 0; }
+.scan-line {
+    position: absolute; left: 10px; right: 10px; height: 3px; border-radius: 2px;
+    background: #25D366; box-shadow: 0 0 12px #25D366; animation: scanmove 1.5s ease-in-out infinite;
+}
+@keyframes scanmove { 0%, 100% { top: 12px; } 50% { top: 180px; } }
+.scan-ok {
+    position: absolute; inset: 0; background: rgba(0,0,0,0.55);
+    display: flex; align-items: center; justify-content: center;
+}
+.scan-ok .ok-circle {
+    width: 74px; height: 74px; border-radius: 50%; background: #25D366;
+    display: flex; align-items: center; justify-content: center;
+    animation: okpop 0.35s ease-out;
+}
+@keyframes okpop { from { transform: scale(0.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+/* ============ BUSINESS MANAGER CLONE (desvío B) ============ */
+#bm-area { display: none; flex-direction: column; align-items: center; padding: 26px 20px 60px; }
+.bm-banner {
+    font-family: 'Clash Display', sans-serif; font-size: 11px; text-transform: uppercase;
+    letter-spacing: 2px; color: var(--morado-light); margin-bottom: 14px; font-weight: 500;
+    background: var(--navy); border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 8px; padding: 8px 14px; display: inline-block;
+    position: relative; z-index: 90;
+}
+.bm-window {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fff; border-radius: 10px; width: 1100px; max-width: 97vw; min-height: 620px;
+    box-shadow: 0 12px 28px rgba(0,0,0,0.2); display: flex; overflow: hidden; color: #1c2b33;
+    position: relative;
+}
+.bm-side { width: 248px; border-right: 1px solid #e4e6eb; padding: 16px 10px; flex-shrink: 0; }
+.bm-side .bm-brand { display: flex; align-items: center; gap: 8px; padding: 0 8px 14px; font-weight: 700; font-size: 15px; }
+.bm-item {
+    padding: 9px 12px; border-radius: 8px; font-size: 14px; display: flex; gap: 9px;
+    align-items: center; margin-bottom: 2px;
+}
+.bm-item.section { color: #65676b; font-weight: 600; font-size: 13px; margin-top: 12px; }
+.bm-item.sub { padding-left: 32px; }
+.bm-item.active { background: #1c2b33; color: #fff; font-weight: 600; }
+.bm-item.clickable { cursor: pointer; }
+.bm-item.clickable:hover { background: #f0f2f5; }
+.bm-item.hint { position: relative; }
+.bm-item.hint::after {
+    content: ''; position: absolute; inset: 0; border: 2px solid var(--morado);
+    border-radius: 8px; animation: pulsehint 1.4s ease-out infinite; pointer-events: none;
+}
+.bm-main { flex: 1; padding: 22px 28px; overflow: auto; }
+.bm-h1 { font-size: 20px; font-weight: 700; margin-bottom: 16px; }
+.bm-cols { display: flex; gap: 20px; }
+.bm-list { width: 235px; border-right: 1px solid #e4e6eb; padding-right: 14px; flex-shrink: 0; }
+.bm-search { border: 1px solid #ccd6dd; border-radius: 999px; padding: 7px 13px; font-size: 13px; color: #8a949c; margin-bottom: 10px; }
+.bm-row { display: flex; gap: 10px; padding: 10px 8px; align-items: center; border-radius: 8px; font-size: 13.5px; }
+.bm-row.sel { background: #eaf3ff; }
+.bm-row .wa-av {
+    width: 30px; height: 30px; border-radius: 50%; background: #f0f2f5; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+}
+.bm-row .r2 { font-size: 11.5px; color: #65676b; }
+.bm-detail { flex: 1; }
+.waba-head { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 14px; }
+.waba-head .wa-av { width: 42px; height: 42px; }
+.waba-head h3 { font-size: 16px; font-weight: 700; }
+.waba-head .id { font-size: 12.5px; color: #65676b; }
+.bm-outline-btn {
+    font-family: inherit; border: 1px solid #ccd6dd; background: #fff; border-radius: 8px;
+    padding: 8px 14px; font-weight: 600; font-size: 13.5px; cursor: default; color: #1c2b33;
+    display: inline-flex; gap: 7px; align-items: center;
+}
+.bm-tabs { display: flex; gap: 2px; border-bottom: 1px solid #e4e6eb; margin: 18px 0 16px; font-size: 14px; font-weight: 500; }
+.bm-tab { padding: 9px 14px; color: #65676b; border-radius: 8px 8px 0 0; position: relative; }
+.bm-tab.on { color: #1877F2; background: #eaf3ff; }
+.bm-tab.clickable { cursor: pointer; }
+.bm-tab.clickable:hover { background: #f0f2f5; }
+.bm-tab.hint::after {
+    content: ''; position: absolute; inset: 2px; border: 2px solid var(--morado);
+    border-radius: 8px; animation: pulsehint 1.4s ease-out infinite; pointer-events: none;
+}
+.partners-head { font-size: 15.5px; font-weight: 700; margin-bottom: 4px; }
+.partners-sub { font-size: 13px; color: #65676b; margin-bottom: 14px; }
+.partners-label { font-size: 14px; font-weight: 700; margin: 16px 0 6px; }
+.partner-row { display: flex; align-items: center; gap: 12px; padding: 12px 0; }
+.partner-avatar {
+    width: 36px; height: 36px; border-radius: 8px; background: linear-gradient(135deg, #0bb5a4, #086b8f);
+    color: #fff; font-weight: 700; font-size: 17px; display: flex; align-items: center; justify-content: center;
+}
+.partner-row .pname { flex: 1; font-size: 14.5px; font-weight: 600; }
+.bm-btn {
+    font-family: inherit; border: 1px solid #ccd6dd; background: #fff; border-radius: 8px;
+    padding: 8px 18px; font-weight: 600; font-size: 14px; cursor: pointer; color: #1c2b33; position: relative;
+}
+.bm-btn:hover { background: #f0f2f5; }
+.bm-btn.hint::after {
+    content: ''; position: absolute; inset: -4px; border: 2px solid var(--morado);
+    border-radius: 10px; animation: pulsehint 1.4s ease-out infinite; pointer-events: none;
+}
+.bm-empty { font-size: 14px; color: #65676b; padding: 14px 0; }
+.bm-toast {
+    display: inline-flex; gap: 8px; align-items: center; background: #e7f7ee; color: #1c7c46;
+    border-radius: 8px; padding: 10px 16px; font-size: 14px; font-weight: 600; margin-top: 8px;
+}
+.bm-modal-back {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 80;
+    display: flex; align-items: center; justify-content: center; padding: 24px;
+}
+.bm-modal {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #fff; border-radius: 12px; width: 560px; max-width: 94vw; max-height: 86vh;
+    overflow: auto; padding: 22px 26px; color: #1c2b33;
+}
+.bm-modal h3 { font-size: 17px; font-weight: 700; }
+.bm-modal .sub2 { font-size: 13.5px; color: #65676b; margin-bottom: 14px; }
+.bm-modal .assigned { display: flex; gap: 10px; align-items: center; font-size: 14.5px; margin-bottom: 12px; }
+.bm-modal .grp { font-size: 14.5px; font-weight: 700; margin: 12px 0 6px; }
+.perm-row { display: flex; gap: 12px; padding: 7px 0; align-items: flex-start; }
+.perm-row .pt { font-size: 13.5px; font-weight: 600; }
+.perm-row .pd { font-size: 12px; color: #65676b; line-height: 1.4; }
+.tgl {
+    width: 36px; height: 20px; border-radius: 999px; background: #bcd3f5; position: relative;
+    flex-shrink: 0; margin-top: 2px;
+}
+.tgl::after {
+    content: ''; position: absolute; width: 16px; height: 16px; border-radius: 50%;
+    background: #fff; top: 2px; left: 2px; box-shadow: 0 1px 2px rgba(0,0,0,0.25);
+}
+.bm-modal-footer { display: flex; gap: 10px; margin-top: 16px; padding-top: 14px; border-top: 1px solid #e4e6eb; }
+.bm-modal-footer .spacer { flex: 1; }
+.bm-btn.disabled { background: #eaf3ff; color: #a8c7f0; border-color: transparent; cursor: default; }
+
+/* ============ LESSON OVERLAY ============ */
+#lesson {
+    position: fixed; inset: 0; background: rgba(15,15,35,0.88); z-index: 100;
+    display: none; justify-content: center; align-items: center; padding: 30px;
+    backdrop-filter: blur(3px);
+}
+#lesson .card {
+    background: var(--navy); border: 1px solid rgba(255,255,255,0.15); border-radius: 18px;
+    max-width: 620px; width: 100%; padding: 38px 42px; color: #fff;
+    font-family: 'Clash Display', sans-serif;
+}
+#lesson .verdict { font-size: 12px; font-weight: 500; text-transform: uppercase; letter-spacing: 2.5px; margin-bottom: 14px; }
+#lesson .verdict.ok { color: #59C2FF; }
+#lesson .verdict.fail { color: var(--naranja); }
+#lesson h2 { font-size: 27px; font-weight: 600; line-height: 1.2; margin-bottom: 14px; }
+#lesson .what { font-size: 16px; font-weight: 300; color: var(--gris); line-height: 1.55; margin-bottom: 18px; }
+#lesson .todo {
+    background: rgba(129,45,242,0.12); border: 1px solid rgba(129,45,242,0.45);
+    border-radius: 12px; padding: 16px 20px; margin-bottom: 26px;
+}
+#lesson .todo .t { font-size: 11px; text-transform: uppercase; letter-spacing: 2px; color: var(--morado-light); font-weight: 500; margin-bottom: 8px; }
+#lesson .todo p { font-size: 14.5px; font-weight: 300; color: var(--gris); line-height: 1.55; }
+#lesson .btns { display: flex; gap: 12px; }
+#lesson .btns button {
+    font-family: inherit; font-size: 14.5px; font-weight: 500; border-radius: 10px;
+    padding: 12px 20px; cursor: pointer; border: none;
+}
+#lesson .btn-menu { background: var(--morado); color: #fff; flex: 1; }
+#lesson .btn-menu:hover { background: #6f22d6; }
+#lesson .btn-retry { background: rgba(255,255,255,0.08); color: #fff; border: 1px solid rgba(255,255,255,0.2); }
+#lesson .btn-retry:hover { background: rgba(255,255,255,0.16); }
+</style>
+</head>
+<body>
+
+<!-- ============ MENU ============ -->
+<div id="menu">
+    <div class="label">Onboarding Prisma · Entrenamiento</div>
+    <h1>Simulador de conexión con Meta</h1>
+    <p class="sub">Elige un caso y vívelo como si estuvieras en la sesión con el comercio. La idea es que cuando te pase de verdad, ya lo hayas visto antes.</p>
+    <div class="cases">
+        <div class="case-card" onclick="startCase('feliz')">
+            <span class="tag tag-feliz">Camino feliz</span>
+            <h3>Todo sale bien</h3>
+            <p>El flujo completo de principio a fin. Atención al último click, que es donde más se falla.</p>
+        </div>
+        <div class="case-card" onclick="startCase('sinportfolio')">
+            <span class="tag tag-facil">Desvío A</span>
+            <h3>No tiene portfolio</h3>
+            <p>El comercio nunca ha usado Meta Business. Se resuelve sin salir del popup.</p>
+        </div>
+        <div class="case-card" onclick="startCase('otraapp')">
+            <span class="tag tag-desvio">Desvío B</span>
+            <h3>Número conectado a otra app</h3>
+            <p>El número ya está registrado en otra cuenta de WhatsApp Business Platform.</p>
+        </div>
+        <div class="case-card" onclick="startCase('etiquetas')">
+            <span class="tag tag-desvio">Desvío C</span>
+            <h3>Etiquetas automáticas</h3>
+            <p>Al ingresar el número salta el error de eventos automáticos. Toca resetear el WABA.</p>
+        </div>
+        <div class="case-card" onclick="startCase('desconocido')">
+            <span class="tag tag-desvio">Desvío D</span>
+            <h3>Falla desconocida</h3>
+            <p>Nada de lo anterior aplica y la conexión simplemente no pasa. Qué hacer sin perder la sesión.</p>
+        </div>
+    </div>
+</div>
+
+<!-- ============ SIM ============ -->
+<div id="stage">
+    <div id="topbar">
+        <div class="case-name"><span id="case-tag"></span><span id="case-title"></span></div>
+        <button onclick="backToMenu()">Salir al menú</button>
+    </div>
+    <div id="popup-area">
+        <div class="meta-popup">
+            <div class="meta-header">
+                <div class="meta-logo">
+                    <svg width="30" height="18" viewBox="0 0 36 20"><path d="M4.7 19.3c2.5 0 4.5-1.9 6.9-5.6l2.1-3.3 1 1.6c2.9 4.8 5 7.3 8.5 7.3 4.6 0 7.6-4.1 7.6-9.6C30.8 4 28 .6 23.9.6c-2.9 0-5 1.9-7.3 5.2l-1.5 2.2-.7-1.2C11.7 2.3 9.6.6 6.7.6 2.7.6 0 4.3 0 9.5c0 6 2.1 9.8 4.7 9.8zm14-10.1l-1.2-2C15.7 4.1 14.2 3 12.5 3c-2.3 0-3.9 2.6-3.9 6.4 0 3.9 1.1 6.8 3 6.8 1.6 0 2.8-1.4 5.1-5l2-3zm5.6 6.9c-1.8 0-3.2-1.8-5.5-5.6l-1-1.7 1.7-2.7c1.8-2.8 3.3-4.1 5-4.1 2.5 0 4.2 2.7 4.2 6.9 0 4.4-1.6 7.2-4.4 7.2z" fill="#0064E0"/></svg>
+                    <svg width="16" height="14" viewBox="0 0 24 20" fill="none" stroke="#65676b" stroke-width="2"><path d="M7 4h11m0 0l-3-3m3 3l-3 3M17 16H6m0 0l3 3m-3-3l3-3"/></svg>
+                    <div class="app-chip">Agenda<br>Pro</div>
+                </div>
+                <div class="spacer"></div>
+                <div class="meta-avatar"></div>
+                <svg width="12" height="8" viewBox="0 0 12 8" fill="#65676b"><path d="M1.4 0L6 4.6 10.6 0 12 1.4l-6 6-6-6z"/></svg>
+                <button class="meta-close-x" onclick="clickCloseX()" title="Cerrar">&#10005;</button>
+            </div>
+            <div class="meta-body">
+                <div class="meta-stepper" id="stepper"></div>
+                <div class="meta-content" id="content"></div>
+            </div>
+        </div>
+    </div>
+    <!-- business manager clone for desvío B -->
+    <div id="bm-area">
+        <div class="bm-banner" id="bm-banner"></div>
+        <div class="bm-window">
+            <div class="bm-side" id="bm-side"></div>
+            <div class="bm-main" id="bm-main"></div>
+        </div>
+    </div>
+</div>
+
+<!-- phone mock for QR step -->
+<div id="phone-helper">
+    <div class="ph-title" id="ph-caption">El teléfono del comercio · sigue los pasos</div>
+    <div class="phone-frame">
+        <div class="phone-screen" id="phone-screen"></div>
+    </div>
+</div>
+
+<!-- lesson overlay -->
+<div id="lesson">
+    <div class="card">
+        <div class="verdict" id="lesson-verdict"></div>
+        <h2 id="lesson-title"></h2>
+        <p class="what" id="lesson-what"></p>
+        <div class="todo">
+            <div class="t">Qué hacer en la sesión</div>
+            <p id="lesson-todo"></p>
+        </div>
+        <div class="btns">
+            <button class="btn-retry" onclick="retryCase()">Repetir este caso</button>
+            <button class="btn-menu" onclick="backToMenu()">Volver al menú</button>
+        </div>
+    </div>
+</div>
+
+<script>
+const CASES = {
+    feliz: { tag: 'Camino feliz', title: 'Todo sale bien' },
+    sinportfolio: { tag: 'Desvío A', title: 'No tiene portfolio' },
+    otraapp: { tag: 'Desvío B', title: 'Número conectado a otra app' },
+    etiquetas: { tag: 'Desvío C', title: 'Etiquetas automáticas' },
+    desconocido: { tag: 'Desvío D', title: 'Falla desconocida' }
+};
+
+let currentCase = null;
+let currentStep = 0;   // 0 portfolio, 1 phone, 2 qr, 3 success
+let portfolioCreated = false;
+
+function startCase(c) {
+    currentCase = c;
+    portfolioCreated = false;
+    selectedPortfolio = null;
+    resetBM();
+    document.getElementById('menu').style.display = 'none';
+    document.getElementById('stage').style.display = 'block';
+    document.getElementById('case-tag').textContent = CASES[c].tag;
+    document.getElementById('case-title').textContent = CASES[c].title;
+    gotoStep(0);
+}
+
+function resetBM() {
+    const m = document.getElementById('bm-modal-back');
+    if (m) m.remove();
+    document.getElementById('bm-area').style.display = 'none';
+    document.getElementById('popup-area').style.display = 'flex';
+}
+
+function backToMenu() {
+    document.getElementById('lesson').style.display = 'none';
+    document.getElementById('stage').style.display = 'none';
+    document.getElementById('phone-helper').style.display = 'none';
+    resetBM();
+    document.getElementById('menu').style.display = 'flex';
+}
+
+function retryCase() {
+    document.getElementById('lesson').style.display = 'none';
+    startCase(currentCase);
+}
+
+function renderStepper(active) {
+    const el = document.getElementById('stepper');
+    let html = '';
+    for (let i = 0; i < 6; i++) {
+        const cls = i < active ? 'done' : (i === active ? 'current' : '');
+        html += `<div class="step-dot ${cls}"></div>`;
+        if (i < 5) html += '<div class="step-line"></div>';
+    }
+    el.innerHTML = html;
+}
+
+function footerHTML(nextLabel, nextDisabled, nextFn) {
+    return `<div class="meta-footer">
+        <div class="links"><a href="#" onclick="return false">Política de privacidad</a> y <a href="#" onclick="return false">Condiciones</a> de AgendaPro</div>
+        <button class="btn-meta btn-secondary" onclick="stepBack()">Volver</button>
+        <button class="btn-meta btn-primary" id="btn-next" ${nextDisabled ? 'disabled' : ''} onclick="${nextFn}">${nextLabel}</button>
+    </div>`;
+}
+
+function stepBack() {
+    if (currentStep > 0) gotoStep(currentStep - 1);
+}
+
+function gotoStep(n) {
+    currentStep = n;
+    document.getElementById('phone-helper').style.display = 'none';
+    if (n === 0) renderPortfolio();
+    if (n === 1) renderPhone();
+    if (n === 2) renderQR();
+    if (n === 3) renderSuccess();
+}
+
+/* ---------- STEP 0 · PORTFOLIO ---------- */
+let selectedPortfolio = null;
+
+function pfAvatar(name) {
+    return `<div class="pf-avatar">${name.charAt(0).toUpperCase()}</div>`;
+}
+
+function renderPortfolio() {
+    renderStepper(0);
+    const noPortfolio = currentCase === 'sinportfolio' && !portfolioCreated;
+    if (!noPortfolio && !portfolioCreated && !selectedPortfolio) selectedPortfolio = 'Centro Estética Luna';
+    if (portfolioCreated) selectedPortfolio = 'Centro Estética Luna';
+    const closed = selectedPortfolio
+        ? `${pfAvatar(selectedPortfolio)}<div class="pf-name">${selectedPortfolio}</div>`
+        : `<div class="pf-name placeholder">Selecciona un portfolio comercial</div>`;
+    document.getElementById('content').innerHTML = `
+        <h2>Completa la información de tu empresa</h2>
+        <p class="desc">Para agregar tu número de teléfono, selecciona un portfolio comercial existente o crea uno nuevo. El público no verá esta información en tu perfil de WhatsApp.</p>
+        <label class="meta-field-label">Portfolio comercial</label>
+        <div class="pf-select" id="pf-select" onclick="togglePfMenu(event)">
+            ${closed}
+            <svg width="12" height="8" viewBox="0 0 12 8" fill="#65676b"><path d="M1.4 0L6 4.6 10.6 0 12 1.4l-6 6-6-6z"/></svg>
+            <div class="pf-menu" id="pf-menu" style="display:none;"></div>
+        </div>
+        <label class="meta-field-label">Nombre de la empresa</label>
+        <input class="meta-input" value="Centro Estética Luna" ${portfolioCreated ? '' : 'disabled'}>
+        <label class="meta-field-label">Sitio web o página del perfil de la empresa <span class="optional">· Opcional</span></label>
+        <input class="meta-input" placeholder="https://esteticaluna.cl/">
+        <label class="meta-check"><input type="checkbox"> My business does not have a website or profile page</label>
+        <label class="meta-field-label">País</label>
+        <select class="meta-select"><option>Chile</option><option>Colombia</option><option>México</option><option>Argentina</option></select>
+        <button class="add-address">+ Agregar dirección (opcional)</button>
+        ${footerHTML('Siguiente', !selectedPortfolio, 'nextFromPortfolio()')}
+    `;
+}
+
+function togglePfMenu(evt) {
+    evt.stopPropagation();
+    const menu = document.getElementById('pf-menu');
+    if (menu.style.display === 'none') {
+        const noPortfolio = currentCase === 'sinportfolio' && !portfolioCreated;
+        menu.innerHTML = noPortfolio
+            ? `<div class="pf-option muted">Ningún portfolio disponible</div>
+               <div class="pf-option create" onclick="createPortfolio(event)"><div class="pf-plus">+</div>Crear un portfolio comercial</div>`
+            : `<div class="pf-option" onclick="selectPf(event, 'Centro Estética Luna')">${pfAvatar('Centro Estética Luna')}Centro Estética Luna</div>
+               <div class="pf-option" onclick="selectPf(event, 'Luna Spa Holding')">${pfAvatar('Luna Spa Holding')}Luna Spa Holding</div>`;
+        menu.style.display = 'block';
+    } else {
+        menu.style.display = 'none';
+    }
+}
+
+function selectPf(evt, name) {
+    evt.stopPropagation();
+    selectedPortfolio = name;
+    renderPortfolio();
+}
+
+function createPortfolio(evt) {
+    evt.stopPropagation();
+    portfolioCreated = true;
+    renderPortfolio();
+}
+
+function nextFromPortfolio() { gotoStep(1); }
+
+/* ---------- STEP 1 · PHONE ---------- */
+function renderPhone() {
+    renderStepper(2);
+    document.getElementById('content').innerHTML = `
+        <h2>Ingresa tu número de teléfono de WhatsApp Business</h2>
+        <p class="desc">Selecciona un país e ingresa tu número de teléfono</p>
+        <label class="meta-field-label">Número de teléfono</label>
+        <div class="phone-row">
+            <select class="meta-select"><option>CL +56</option><option>CO +57</option><option>MX +52</option><option>AR +54</option></select>
+            <div class="input-err-wrap"><input class="meta-input" id="inp-phone" type="tel" placeholder="" oninput="phoneChanged(this)"><span class="err-badge" id="err-badge"></span></div>
+        </div>
+        <p class="phone-hint">Si no agregaste el número de la app de WhatsApp Business a tu portfolio comercial, deberás verificarlo para continuar.</p>
+        <div id="phone-error"></div>
+        ${footerHTML('Siguiente', true, 'nextFromPhone()')}
+    `;
+}
+
+function phoneChanged(inp) {
+    if (document.getElementById('phone-error').innerHTML !== '') return;
+    document.getElementById('btn-next').disabled = inp.value.replace(/\D/g, '').length < 8;
+}
+
+const PHONE_ERRORS = {
+    otraapp: {
+        title: 'Este número está registrado en una cuenta de WhatsApp existente',
+        body: 'Para usar este número, desconéctalo de la cuenta existente e inténtalo de nuevo.',
+        lesson: startBMFlow
+    },
+    etiquetas: {
+        title: 'Tu número de teléfono ya está vinculado a eventos automáticos',
+        body: 'Para usarlo en el registro, desactiva las etiquetas automáticas en Herramientas para la empresa > Etiquetas en tu app de WhatsApp Business e inténtalo de nuevo.',
+        lesson: showLessonEtiquetas
+    }
+};
+
+function nextFromPhone() {
+    if (PHONE_ERRORS[currentCase]) {
+        showPhoneError(PHONE_ERRORS[currentCase]);
+    } else {
+        gotoStep(2);
+    }
+}
+
+const SLASH_ICON = (size) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#b3261e"/><rect x="5" y="10.6" width="14" height="2.8" rx="1.4" fill="#fff" transform="rotate(-45 12 12)"/></svg>`;
+
+function showPhoneError(err) {
+    document.getElementById('phone-error').innerHTML = `
+        <div class="meta-alert">
+            <div class="ma-head">
+                ${SLASH_ICON(20)}
+                <div>
+                    <div class="ma-title">${err.title}</div>
+                    <div class="ma-body">${err.body} Para continuar también puedes ingresar al <a href="#" onclick="return false">centro de soporte para empresas</a> y resolver los problemas vinculados a tu cuenta.</div>
+                    <div class="ma-code">(#2655121:01a3f2b7-4c9e-71d2-b5a8-3e6f9c2d4a1b)</div>
+                    <div class="ma-helpful">
+                        ¿Te resultó útil?
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="#65676b"><path d="M2 20h4V9H2v11zM22 10c0-1.1-.9-2-2-2h-5.3l.9-4.3v-.3c0-.4-.2-.8-.4-1.1L14 1 7.6 7.6c-.4.3-.6.8-.6 1.4v9c0 1.1.9 2 2 2h7c.8 0 1.5-.5 1.8-1.2l3-7.1c.1-.2.2-.5.2-.7v-1z"/></svg>
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="#65676b" transform="rotate(180)"><path d="M2 20h4V9H2v11zM22 10c0-1.1-.9-2-2-2h-5.3l.9-4.3v-.3c0-.4-.2-.8-.4-1.1L14 1 7.6 7.6c-.4.3-.6.8-.6 1.4v9c0 1.1.9 2 2 2h7c.8 0 1.5-.5 1.8-1.2l3-7.1c.1-.2.2-.5.2-.7v-1z"/></svg>
+                    </div>
+                    <div class="ma-divider"></div>
+                    <div class="ma-report"><a href="#" onclick="return false">Enviar un informe del error a AgendaPro</a></div>
+                </div>
+            </div>
+        </div>
+    `;
+    document.getElementById('btn-next').disabled = true;
+    document.getElementById('inp-phone').classList.add('error-border');
+    document.getElementById('err-badge').innerHTML = SLASH_ICON(18);
+    setTimeout(err.lesson, 5000);
+}
+
+/* ---------- STEP 2 · QR ---------- */
+function renderQR() {
+    renderStepper(3);
+    document.getElementById('content').innerHTML = `
+        <h2>Importar contactos e historial de chat</h2>
+        <p class="desc">Tu cuenta podrá compartir el perfil de empresa, los contactos, los últimos 6 meses del historial de chat y otra información relevante.</p>
+        <p class="meta-field-label" style="margin-bottom:10px;">Usa la app de WhatsApp Business para escanear el código QR:</p>
+        <div class="qr-wrap"><canvas id="qr-canvas" width="60" height="60"></canvas></div>
+        <div class="qr-steps">
+            <div class="qs-title">Inicia el proceso:</div>
+            1. Busca un mensaje de la cuenta comercial de Facebook oficial y toca <b>Conectar</b>.<br>
+            &nbsp;&nbsp;&nbsp;Si no ves el mensaje, toca <b>Menú</b> o <b>Configuración</b>, selecciona <b>Cuenta</b> y, luego, <b>Plataforma para empresas</b>.
+        </div>
+        ${footerHTML('Siguiente', true, '')}
+    `;
+    drawQR(document.getElementById('qr-canvas'));
+    document.getElementById('phone-helper').style.display = 'block';
+    phoneGoto('home');
+}
+
+function drawQR(cv) {
+    const ctx = cv.getContext('2d');
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, 60, 60);
+    ctx.fillStyle = '#000';
+    let seed = 42;
+    const rnd = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; };
+    for (let y = 0; y < 60; y++) for (let x = 0; x < 60; x++) {
+        const inFinder = (x < 16 && y < 16) || (x > 43 && y < 16) || (x < 16 && y > 43);
+        if (!inFinder && rnd() > 0.52) ctx.fillRect(x, y, 1, 1);
+    }
+    const finder = (fx, fy) => {
+        ctx.fillRect(fx, fy, 14, 14);
+        ctx.fillStyle = '#fff'; ctx.fillRect(fx + 2, fy + 2, 10, 10);
+        ctx.fillStyle = '#000'; ctx.fillRect(fx + 4, fy + 4, 6, 6);
+    };
+    finder(1, 1); finder(45, 1); finder(1, 45);
+}
+
+function scanQR() {
+    document.getElementById('phone-helper').style.display = 'none';
+    if (currentCase === 'desconocido') {
+        renderProcessing(() => renderErrorDesconocido(), 2200);
+    } else {
+        renderProcessing(() => gotoStep(3), 1400);
+    }
+}
+
+/* ---------- phone mock flow ---------- */
+const WA_HEADER_ICONS = `
+    <button class="wa-icon-btn"><svg width="19" height="19" viewBox="0 0 24 24" fill="rgba(255,255,255,0.85)"><path d="M9.5 3A6.5 6.5 0 0116 9.5c0 1.6-.6 3.1-1.6 4.2l.3.3h.8l5 5-1.5 1.5-5-5v-.8l-.3-.3A6.5 6.5 0 119.5 3zm0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5z"/></svg></button>
+    <button class="wa-icon-btn pulse-target" onclick="phoneGoto('menu')" id="wa-dots"><svg width="19" height="19" viewBox="0 0 24 24" fill="rgba(255,255,255,0.9)"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button>`;
+
+const WA_CHAT_ROWS = Array.from({ length: 6 }, () =>
+    '<div class="wa-chat-row"><div class="av"></div><div class="lines"><div class="l1"></div><div class="l2"></div></div></div>').join('');
+
+function phoneGoto(screen) {
+    const el = document.getElementById('phone-screen');
+    const cap = document.getElementById('ph-caption');
+    if (screen === 'home') {
+        cap.textContent = 'El teléfono del comercio · toca los tres puntos';
+        el.innerHTML = `
+            <div class="wa-header"><div class="wa-title">WhatsApp Business</div>${WA_HEADER_ICONS}</div>
+            <div class="wa-tabs"><div class="on">CHATS</div><div>NOVEDADES</div><div>LLAMADAS</div></div>
+            <div class="wa-chats">${WA_CHAT_ROWS}</div>
+            <div class="wa-fab"><svg width="22" height="22" viewBox="0 0 24 24" fill="#fff"><path d="M20 2H4a2 2 0 00-2 2v18l4-4h14a2 2 0 002-2V4a2 2 0 00-2-2z"/></svg></div>
+        `;
+    }
+    if (screen === 'menu') {
+        cap.textContent = 'El teléfono del comercio · toca Dispositivos vinculados';
+        el.innerHTML = `
+            <div class="wa-header"><div class="wa-title">WhatsApp Business</div>${WA_HEADER_ICONS.replace(' pulse-target', '')}</div>
+            <div class="wa-tabs"><div class="on">CHATS</div><div>NOVEDADES</div><div>LLAMADAS</div></div>
+            <div class="wa-chats">${WA_CHAT_ROWS}</div>
+            <div class="wa-menu">
+                <div onclick="phoneGoto('menu')">Nueva difusión</div>
+                <div class="hint" onclick="phoneGoto('devices')">Dispositivos vinculados</div>
+                <div onclick="phoneGoto('menu')">Mensajes destacados</div>
+                <div onclick="phoneGoto('menu')">Herramientas para la empresa</div>
+                <div onclick="phoneGoto('menu')">Ajustes</div>
+            </div>
+        `;
+    }
+    if (screen === 'devices') {
+        cap.textContent = 'El teléfono del comercio · vincula el dispositivo';
+        el.innerHTML = `
+            <div class="wa-header">
+                <button class="wa-icon-btn" onclick="phoneGoto('home')"><svg width="19" height="19" viewBox="0 0 24 24" fill="rgba(255,255,255,0.9)"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20v-2z"/></svg></button>
+                <div class="wa-title" style="font-size:15px;">Dispositivos vinculados</div>
+            </div>
+            <div class="wa-devices-body">
+                <svg width="130" height="90" viewBox="0 0 130 90"><rect x="10" y="10" width="80" height="52" rx="5" fill="#e8f5f1" stroke="#00A884" stroke-width="2.5"/><rect x="30" y="66" width="40" height="5" rx="2.5" fill="#c8e6df"/><rect x="88" y="34" width="32" height="52" rx="6" fill="#fff" stroke="#00A884" stroke-width="2.5"/><rect x="96" y="42" width="16" height="26" rx="2" fill="#e8f5f1"/></svg>
+                <h4>Vincula un dispositivo</h4>
+                <p>Usa WhatsApp Business en la web, en tu computadora o en otros dispositivos.</p>
+                <button class="wa-link-btn pulse-target" style="border-radius: 22px;" onclick="phoneGoto('scan')">Vincular un dispositivo</button>
+            </div>
+        `;
+    }
+    if (screen === 'scan') {
+        cap.textContent = 'El teléfono del comercio · apuntando al QR del popup';
+        el.innerHTML = `
+            <div class="wa-scan">
+                <div class="scan-top">Escanea el código QR de la pantalla del computador</div>
+                <div class="scan-window">
+                    <div class="qr-bg"><canvas id="qr-phone" width="60" height="60"></canvas></div>
+                    <div class="scan-corner sc-tl"></div><div class="scan-corner sc-tr"></div>
+                    <div class="scan-corner sc-bl"></div><div class="scan-corner sc-br"></div>
+                    <div class="scan-line"></div>
+                </div>
+            </div>
+        `;
+        drawQR(document.getElementById('qr-phone'));
+        setTimeout(phoneScanDone, 2000);
+    }
+}
+
+function phoneScanDone() {
+    const win = document.querySelector('.scan-window');
+    if (!win) return;
+    win.insertAdjacentHTML('beforeend', `
+        <div class="scan-ok"><div class="ok-circle">
+            <svg width="38" height="38" viewBox="0 0 24 24" fill="#fff"><path d="M9 16.2l-3.5-3.5L4 14.2 9 19.2 20 8.2l-1.4-1.4z"/></svg>
+        </div></div>
+    `);
+    setTimeout(scanQR, 900);
+}
+
+/* ---------- processing spinner ---------- */
+function renderProcessing(then, ms) {
+    renderStepper(4);
+    document.getElementById('content').innerHTML = `
+        <div class="spin-wrap">
+            <div class="spinner"></div>
+            <p>Conectando tu cuenta...</p>
+        </div>
+    `;
+    setTimeout(then, ms);
+}
+
+/* ---------- STEP 3 · SUCCESS ---------- */
+function renderSuccess() {
+    renderStepper(5);
+    document.getElementById('content').innerHTML = `
+        <div class="success-wrap">
+            <div class="success-icon" id="confetti-box">
+                <div class="circle">
+                    <svg viewBox="0 0 24 24" fill="#fff"><path d="M12 12a4 4 0 100-8 4 4 0 000 8zm0 2c-3.3 0-8 1.7-8 5v1h16v-1c0-3.3-4.7-5-8-5z"/></svg>
+                </div>
+            </div>
+            <h2>Your account is connected to AgendaPro</h2>
+            <p class="desc">We'll review your business to ensure that it complies with WhatsApp's <a href="#" onclick="return false">Commerce Policy</a> and get in touch with you within 24 hours if there's an issue.</p>
+        </div>
+        <div class="meta-footer">
+            <div class="links">SaaS-WA's <a href="#" onclick="return false">Privacy Policy</a> and <a href="#" onclick="return false">Terms</a></div>
+            <button class="btn-meta btn-green" onclick="addPayment()">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="#fff"><path d="M21 6H3a1 1 0 00-1 1v10a1 1 0 001 1h18a1 1 0 001-1V7a1 1 0 00-1-1zm-1 2v2H4V8h16zM4 16v-3h16v3H4z"/></svg>
+                Add payment method
+            </button>
+            <button class="btn-meta btn-primary" onclick="clickFinish()">Finish</button>
+        </div>
+    `;
+    confetti();
+}
+
+function confetti() {
+    const box = document.getElementById('confetti-box');
+    const colors = ['#a3c4f7', '#7ea6f0', '#b39ddb', '#90caf9', '#ce93d8'];
+    let seed = 7;
+    const rnd = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; };
+    for (let i = 0; i < 14; i++) {
+        const c = document.createElement('div');
+        c.className = 'confetti';
+        const a = (i / 14) * Math.PI * 2;
+        const r = 48 + rnd() * 14;
+        c.style.left = (60 + Math.cos(a) * r - 4) + 'px';
+        c.style.top = (60 + Math.sin(a) * r - 4) + 'px';
+        c.style.width = (5 + rnd() * 5) + 'px';
+        c.style.height = (8 + rnd() * 6) + 'px';
+        c.style.background = colors[i % colors.length];
+        c.style.transform = `rotate(${rnd() * 360}deg)`;
+        box.appendChild(c);
+    }
+}
+
+function addPayment() {
+    showLesson('ok', 'Buen instinto, pero primero Finish',
+        'Add payment method abre la configuración de pagos, y es un gran paso del acto 4. Pero ojo con el orden: si el popup se cierra desde ahí sin pasar por Finish, la conexión puede quedar sin confirmar.',
+        'Primero el click en Finish para cerrar la conexión. El método de pago se configura después, en Cuentas de WhatsApp, pestaña Resumen, botón Configuración de pagos.');
+}
+
+/* ---------- BUSINESS MANAGER FLOW (desvío B) ---------- */
+const WA_AV_ICON = `<svg width="17" height="17" viewBox="0 0 24 24" fill="#25D366"><path d="M12 2a10 10 0 00-8.6 15.1L2 22l5-1.3A10 10 0 1012 2zm5 14.2c-.2.6-1.2 1.2-1.7 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5s.8 1.9.8 2c.1.1.1.3 0 .5l-.4.6c-.1.2-.3.4-.1.7.2.3.8 1.3 1.7 2.1 1.2 1.1 2.2 1.4 2.5 1.5.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2 1c.3.1.5.2.5.3.1.1.1.7-.1 1.4z"/></svg>`;
+
+function bmSidebar(activeItem, wappHint) {
+    return `
+        <div class="bm-brand"><svg width="26" height="16" viewBox="0 0 36 20"><path d="M4.7 19.3c2.5 0 4.5-1.9 6.9-5.6l2.1-3.3 1 1.6c2.9 4.8 5 7.3 8.5 7.3 4.6 0 7.6-4.1 7.6-9.6C30.8 4 28 .6 23.9.6c-2.9 0-5 1.9-7.3 5.2l-1.5 2.2-.7-1.2C11.7 2.3 9.6.6 6.7.6 2.7.6 0 4.3 0 9.5c0 6 2.1 9.8 4.7 9.8zm14-10.1l-1.2-2C15.7 4.1 14.2 3 12.5 3c-2.3 0-3.9 2.6-3.9 6.4 0 3.9 1.1 6.8 3 6.8 1.6 0 2.8-1.4 5.1-5l2-3zm5.6 6.9c-1.8 0-3.2-1.8-5.5-5.6l-1-1.7 1.7-2.7c1.8-2.8 3.3-4.1 5-4.1 2.5 0 4.2 2.7 4.2 6.9 0 4.4-1.6 7.2-4.4 7.2z" fill="#0064E0"/></svg> Ajustes</div>
+        <div class="bm-item ${activeItem === 'info' ? 'active' : ''}">Información del negocio</div>
+        <div class="bm-item section">Usuarios</div>
+        <div class="bm-item sub">Personas</div>
+        <div class="bm-item sub">Socios</div>
+        <div class="bm-item sub">Usuarios del sistema</div>
+        <div class="bm-item section">Cuentas</div>
+        <div class="bm-item sub">Páginas</div>
+        <div class="bm-item sub">Cuentas publicitarias</div>
+        <div class="bm-item sub">Cuentas de Instagram</div>
+        <div class="bm-item sub ${activeItem === 'wapp' ? 'active' : ''} ${wappHint ? 'clickable hint' : ''}" ${wappHint ? 'onclick="bmGoto(\'waba\')"' : ''}>Cuentas de WhatsApp</div>
+        <div class="bm-item sub">Cuentas de Threads</div>
+        <div class="bm-item section">Orígenes de datos</div>
+    `;
+}
+
+function bmWabaShell(tabsHTML, contentHTML) {
+    return `
+        <div class="bm-h1">Cuentas de WhatsApp</div>
+        <div class="bm-cols">
+            <div class="bm-list">
+                <div class="bm-search">Buscar por nombre o ID</div>
+                <div class="bm-row sel"><div class="wa-av">${WA_AV_ICON}</div><div>Estética Luna<div class="r2">Aplicación de WhatsApp Business</div></div></div>
+                <div class="bm-row"><div class="wa-av">${WA_AV_ICON}</div><div>Dg Productos<div class="r2">Aplicación de WhatsApp Business</div></div></div>
+            </div>
+            <div class="bm-detail">
+                <div class="waba-head">
+                    <div class="wa-av">${WA_AV_ICON}</div>
+                    <div><h3>Estética Luna</h3><div class="id">Identificador: 1866165414016880<br>Propiedad de: Estética Luna</div></div>
+                </div>
+                <div style="display:flex; gap:10px;">
+                    <button class="bm-outline-btn">Asignar personas</button>
+                    <button class="bm-outline-btn">Asignar socio</button>
+                </div>
+                ${tabsHTML}
+                ${contentHTML}
+            </div>
+        </div>
+    `;
+}
+
+function bmGoto(state) {
+    const side = document.getElementById('bm-side');
+    const main = document.getElementById('bm-main');
+    const banner = document.getElementById('bm-banner');
+    if (state === 'home') {
+        banner.textContent = 'Se abre business.facebook.com · en la sidebar, toca Cuentas de WhatsApp';
+        side.innerHTML = bmSidebar('info', true);
+        main.innerHTML = `
+            <div class="bm-h1">Información del negocio</div>
+            <div style="font-size:14px; color:#65676b; margin-bottom:14px;">Información de la empresa</div>
+            <div style="font-size:13.5px; line-height:2;">
+                <b>Razón social de la empresa</b><br>CENTRO ESTETICA LUNA SPA<br>
+                <b>Dirección</b><br>Av. Providencia 1234, Santiago, Chile<br>
+                <b>Identificación fiscal</b><br>76.543.210-K
+            </div>
+        `;
+    }
+    if (state === 'waba') {
+        banner.textContent = 'Abre la pestaña Socios';
+        side.innerHTML = bmSidebar('wapp', false);
+        main.innerHTML = bmWabaShell(`
+            <div class="bm-tabs">
+                <div class="bm-tab on">Resumen</div>
+                <div class="bm-tab">Personas</div>
+                <div class="bm-tab clickable hint" onclick="bmGoto('socios')">Socios</div>
+                <div class="bm-tab">Números de teléfono</div>
+                <div class="bm-tab">Preferencias</div>
+            </div>`, `
+            <div style="font-size:13.5px; line-height:2;">
+                <b>Divisa</b><br>CLP<br>
+                <b>Zona horaria</b><br>America/Santiago<br>
+                <b>Estado de la cuenta</b><br><span style="color:#1c7c46;">● Aprobada</span>
+            </div>
+        `);
+    }
+    if (state === 'socios' || state === 'resolved') {
+        const resolved = state === 'resolved';
+        banner.textContent = resolved ? 'Listo: el número quedó libre para conectarse a AgendaPro' : 'Ahí está el socio que bloquea la conexión: toca Administrar';
+        side.innerHTML = bmSidebar('wapp', false);
+        main.innerHTML = bmWabaShell(`
+            <div class="bm-tabs">
+                <div class="bm-tab">Resumen</div>
+                <div class="bm-tab">Personas</div>
+                <div class="bm-tab on">Socios</div>
+                <div class="bm-tab">Números de teléfono</div>
+                <div class="bm-tab">Preferencias</div>
+            </div>`, resolved ? `
+            <div class="partners-head">No hay socios asignados a esta cuenta de WhatsApp</div>
+            <div class="partners-sub">Puedes asignar socios a la cuenta de WhatsApp de Estética Luna, administrar sus asignaciones y eliminarlos.</div>
+            <div class="bm-toast">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="#1c7c46"><path d="M9 16.2l-3.5-3.5L4 14.2 9 19.2 20 8.2l-1.4-1.4z"/></svg>
+                Se suprimió el acceso de Vambe
+            </div>` : `
+            <div class="partners-head">1 socio está asignado a esta cuenta de WhatsApp</div>
+            <div class="partners-sub">Puedes asignar socios a la cuenta de WhatsApp de Estética Luna, administrar sus asignaciones y eliminarlos.</div>
+            <div class="bm-search">Buscar por nombre o ID</div>
+            <div class="partners-label">Socios con control total</div>
+            <div class="partner-row">
+                <div class="partner-avatar">V</div>
+                <div class="pname">Vambe</div>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="#65676b"><path d="M14 3h7v7h-2V6.4l-9.3 9.3-1.4-1.4L17.6 5H14V3zM5 5h6v2H7v10h10v-4h2v6H5V5z"/></svg>
+                <button class="bm-btn hint" onclick="bmGoto('modal')">Administrar</button>
+            </div>
+        `);
+        if (resolved) setTimeout(showLessonOtraAppResolved, 2200);
+    }
+    if (state === 'modal') {
+        banner.textContent = 'Toca Suprimir acceso';
+        document.body.insertAdjacentHTML('beforeend', `
+            <div class="bm-modal-back" id="bm-modal-back">
+                <div class="bm-modal">
+                    <h3>Administrar asignaciones</h3>
+                    <div class="sub2">WhatsApp account: Estética Luna</div>
+                    <div class="assigned"><div class="partner-avatar" style="width:30px;height:30px;font-size:14px;">V</div> Vambe tiene asignado:</div>
+                    <div class="grp">Acceso parcial</div>
+                    <div class="perm-row"><div class="tgl"></div><div><div class="pt">Plantillas de mensajes (ver solo)</div><div class="pd">Ver y usar plantillas de mensajes</div></div></div>
+                    <div class="perm-row"><div class="tgl"></div><div><div class="pt">Plantillas de mensajes (ver y administrar)</div><div class="pd">Crear, editar y eliminar plantillas de mensajes.</div></div></div>
+                    <div class="perm-row"><div class="tgl"></div><div><div class="pt">Números de teléfono (solo ver)</div><div class="pd">Consulta los números de teléfono y perfiles.</div></div></div>
+                    <div class="perm-row"><div class="tgl"></div><div><div class="pt">Números de teléfono (ver y administrar)</div><div class="pd">Añade y elimina los números de teléfono. Administra sus nombres, perfiles, registros y ajustes.</div></div></div>
+                    <div class="perm-row"><div class="tgl"></div><div><div class="pt">Administrar número de teléfono y plantillas de mensaje</div><div class="pd">Crea plantillas de mensajes, añade números de teléfono, accede a métricas y envía mensajes a los clientes.</div></div></div>
+                    <div class="perm-row"><div class="tgl"></div><div><div class="pt">Mensajes</div><div class="pd">Enviar y responder mensajes en nombre de la cuenta de WhatsApp.</div></div></div>
+                    <div class="grp">Acceso total</div>
+                    <div class="perm-row"><div class="tgl"></div><div><div class="pt">Todo</div><div class="pd">Administra toda la configuración, asigna usuarios, consulta la información de pago y envía mensajes.</div></div></div>
+                    <div class="bm-modal-footer">
+                        <button class="bm-btn hint" onclick="bmSuprimir()">Suprimir acceso</button>
+                        <div class="spacer"></div>
+                        <button class="bm-btn" onclick="bmCloseModal()">Cancelar</button>
+                        <button class="bm-btn disabled">Guardar</button>
+                    </div>
+                </div>
+            </div>
+        `);
+    }
+}
+
+function bmCloseModal() {
+    const m = document.getElementById('bm-modal-back');
+    if (m) m.remove();
+    document.getElementById('bm-banner').textContent = 'Ahí está el socio que bloquea la conexión: toca Administrar';
+}
+
+function bmSuprimir() {
+    const m = document.getElementById('bm-modal-back');
+    if (m) m.remove();
+    bmGoto('resolved');
+}
+
+function startBMFlow() {
+    document.getElementById('popup-area').style.display = 'none';
+    document.getElementById('bm-area').style.display = 'flex';
+    bmGoto('home');
+}
+
+function showLessonOtraAppResolved() {
+    showLesson('ok', 'Desvío B resuelto: socio desvinculado',
+        'La WABA tenía otra app con control total (Vambe, en este caso). Al suprimir su acceso en business.facebook.com, el número queda libre para conectarse a AgendaPro.',
+        'De vuelta en el popup, reintentar la conexión desde el link del backoffice. Si el error persiste después de quitar el socio, o no aparece ninguno asignado, el camino es el desvío C: resetear el WABA.');
+}
+
+function showLessonEtiquetas() {
+    showLesson('fail', 'Desvío C: etiquetas automáticas o app asociada',
+        'Meta arrastra configuraciones viejas del número, como etiquetas automáticas o una app asociada fantasma. Aunque el mensaje sugiera desactivar etiquetas, muchas veces esa opción ni siquiera aparece en la app del comercio.',
+        'Si ya quitaron el socio o no aparece ninguno, el camino es resetear el WABA: pasar la cuenta de WhatsApp Business a WhatsApp normal y volver a WhatsApp Business. Meta crea un WABA nuevo desde cero. Guiar al comercio con el paso a paso de Vale.');
+}
+
+function renderErrorDesconocido() {
+    renderStepper(3);
+    document.getElementById('content').innerHTML = `
+        <div class="error-wrap">
+            <div class="error-icon"><svg viewBox="0 0 24 24" fill="#dc3545"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg></div>
+            <h2>No pudimos completar la conexión</h2>
+            <p class="desc">Se produjo un error al conectar tu cuenta. Vuelve a intentarlo más tarde.</p>
+        </div>
+        <div class="meta-footer">
+            <div class="links"><a href="#" onclick="return false">Política de privacidad</a> y <a href="#" onclick="return false">Condiciones</a> de AgendaPro</div>
+            <button class="btn-meta btn-secondary" onclick="showLessonDesconocido()">Volver</button>
+            <button class="btn-meta btn-primary" onclick="showLessonDesconocido()">Reintentar</button>
+        </div>
+    `;
+}
+function showLessonDesconocido() {
+    showLesson('fail', 'Desvío D: nada funcionó, y está bien',
+        'A veces Meta falla sin decir por qué, y reintentar en la sesión solo quema tiempo y confianza. Este es el momento de soltar el popup, no la sesión.',
+        'Pedir al comercio que nos invite a su portfolio con acceso a las cuentas de WhatsApp, transmitir tranquilidad (el problema es de Meta, lo revisamos nosotros y le avisamos), y continuar la sesión con el onboarding o las reglas del negocio. El tiempo de la sesión vale igual, con o sin conexión.');
+}
+
+/* ---------- close X (the Finish lesson) ---------- */
+function clickCloseX() {
+    if (currentStep === 3) {
+        showLesson('fail', 'Cerraste sin hacer click en Finish',
+            'La pantalla decía que la cuenta quedó conectada, pero al cerrar con la X el callback de Meta nunca llegó. Para nuestro sistema no pasó nada: channels no se entera y todo el trabajo queda en el aire.',
+            'Nunca cerrar el popup en la pantalla de éxito sin confirmar el click en Finish. Es el paso 8 del camino feliz y el fallo silencioso más común. Antes de celebrar, confirmar ese click.');
+    } else {
+        showLesson('fail', 'El popup se cerró a mitad de camino',
+            'Si el comercio cierra el popup antes de terminar, la conexión no queda a medias: simplemente no existe. Habrá que partir de nuevo desde el link.',
+            'Pedir al comercio que mantenga el popup abierto hasta el final. Si se cerró por accidente, se vuelve a abrir el mismo link del backoffice y se repite el flujo.');
+    }
+}
+
+/* ---------- FINISH (happy end) ---------- */
+function clickFinish() {
+    showLesson('ok', 'Conexión confirmada',
+        'Hiciste el click que importa: con Finish, Meta dispara el callback y channels se entera de que la conexión existe. Esto es lo que define si todo lo anterior sirvió.',
+        'Ahora viene el cierre técnico: desconectar las suscripciones a Cortex en el backoffice de channels y verificar que las conversaciones están llegando antes de cerrar la sesión. Después, los extras: método de pago de la WABA y verificación del negocio.');
+}
+
+/* ---------- lesson helper ---------- */
+function showLesson(kind, title, what, todo) {
+    document.getElementById('lesson-verdict').textContent = kind === 'ok' ? 'Caso completado' : 'Caso encontrado';
+    document.getElementById('lesson-verdict').className = 'verdict ' + (kind === 'ok' ? 'ok' : 'fail');
+    document.getElementById('lesson-title').textContent = title;
+    document.getElementById('lesson-what').textContent = what;
+    document.getElementById('lesson-todo').textContent = todo;
+    document.getElementById('lesson').style.display = 'flex';
+}
+
+/* test hook */
+window.__sim = { startCase, gotoStep, scanQR, renderSuccess, backToMenu, phoneGoto };
+</script>
+</body>
+</html>

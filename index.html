@@ -1,0 +1,1654 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Conectar Meta y migrar a Prisma · Guía de onboarding</title>
+<style>
+  :root{
+    --ink:#14151f; --text:#1f2230; --muted:#6b7080; --line:#e7e8ee; --soft:#f6f6f9;
+    --pill:#14151f; --pink-bg:#fdf1f6; --amber-bg:#fff7e8; --blue-bg:#eff5ff; --pink:#b8285f;
+    --grad:linear-gradient(90deg,#f0602b 0%,#d63a7a 50%,#8a3ae6 100%);
+    --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;color:var(--text);background:#fff;font:16px/1.55 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+  a{color:inherit}
+  .layout{display:grid;grid-template-columns:240px minmax(0,1fr);gap:36px;max-width:1240px;margin:0 auto;padding:28px 28px 60px}
+  nav.side{position:sticky;top:24px;align-self:start;max-height:calc(100vh - 48px);overflow:auto}
+  .brand{font-weight:700;font-size:15px;color:var(--ink);padding:6px 10px 18px}
+  .navgroup{font-size:12px;color:var(--muted);padding:16px 10px 6px}
+  nav.side a{display:block;text-decoration:none;font-size:15px;color:#3a3d4b;padding:8px 10px;border-radius:9px;margin:1px 0}
+  nav.side a:hover{background:var(--soft)}
+  nav.side a.active{background:var(--pill);color:#fff;font-weight:600}
+  main{min-width:0;max-width:980px}
+  section.page{display:none}
+  section.page.active{display:block}
+  .eyebrow{font-size:14px;color:var(--muted);font-weight:500;margin:6px 0 10px}
+  h1{font-size:40px;line-height:1.12;letter-spacing:-.02em;color:var(--ink);margin:0 0 18px;font-weight:600}
+  .grad{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+  h2{font-size:34px;letter-spacing:-.02em;color:var(--ink);margin:4px 0 14px;font-weight:600}
+  h3{font-size:18px;color:var(--ink);margin:30px 0 12px;font-weight:600}
+  h4{font-size:15px;color:var(--ink);margin:18px 0 6px}
+  .lead{font-size:18px;color:#4a4e5e;max-width:760px;margin:0 0 22px}
+  p{margin:0 0 12px}
+  .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:14px 0 28px}
+  .card{display:block;text-decoration:none;border:1px solid var(--line);border-radius:var(--radius);padding:16px 14px;transition:border-color .15s,box-shadow .15s}
+  .card:hover{border-color:#c9cbd6;box-shadow:0 2px 10px rgba(20,21,31,.06)}
+  .card b{display:block;color:var(--ink);font-size:16px;margin-bottom:6px}
+  .card span{display:block;font-size:14px;color:#4a4e5e}
+  .card small{display:block;font-size:13px;color:var(--muted);margin-top:12px}
+  details{border-top:1px solid var(--line);padding:0}
+  details:last-of-type{border-bottom:1px solid var(--line)}
+  details + :not(details){margin-top:18px}
+  summary{list-style:none;cursor:pointer;font-weight:600;color:var(--ink);padding:12px 0;font-size:16px}
+  summary::-webkit-details-marker{display:none}
+  summary::before{content:"\25B6";font-size:11px;display:inline-block;margin-right:8px;transition:transform .15s;vertical-align:1px}
+  details[open] > summary::before{transform:rotate(90deg)}
+  details > .inner{padding:0 0 16px}
+  ol.steps{list-style:none;padding:0;margin:0}
+  ol.steps > li{padding:14px 0;border-bottom:1px solid var(--line)}
+  ol.steps > li:last-child{border-bottom:0}
+  ol.steps > li > strong{display:block;color:var(--ink);font-size:16px;margin-bottom:2px}
+  ol.steps > li > p{margin:0 0 4px}
+  .meta{font-size:13px;color:var(--muted)}
+  .meta span{margin-right:16px}
+  ol.order{list-style:none;padding:0;margin:0;counter-reset:o}
+  ol.order > li{counter-increment:o;position:relative;padding:12px 0 12px 40px;border-bottom:1px solid var(--line)}
+  ol.order > li:last-child{border-bottom:0}
+  ol.order > li::before{content:counter(o);position:absolute;left:0;top:12px;width:26px;height:26px;border-radius:50%;background:var(--soft);color:var(--ink);font-weight:600;font-size:13px;display:flex;align-items:center;justify-content:center}
+  .tag{display:inline-block;font-style:italic;font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:1px 8px;margin-right:8px;vertical-align:1px}
+  ol.order ul,ol.steps ul,.inner ul{margin:6px 0 0;padding-left:20px}
+  ol.order li li,.inner li{margin:3px 0}
+  ul.plain{padding-left:20px;margin:6px 0 12px}
+  ul.plain li{margin:4px 0}
+  ul.check{list-style:none;padding:0;margin:6px 0 14px}
+  ul.check li{position:relative;padding:6px 0 6px 28px;border-bottom:1px solid var(--line)}
+  ul.check li:last-child{border-bottom:0}
+  ul.check li::before{content:"";position:absolute;left:2px;top:10px;width:14px;height:14px;border:1.5px solid #9a9db0;border-radius:4px}
+  .tbl{overflow-x:auto;margin:8px 0 18px}
+  table{border-collapse:collapse;width:100%;font-size:15px}
+  th{font-size:13px;color:#4a4e5e;font-weight:600;text-align:left;padding:10px 12px 10px 0;border-bottom:1px solid var(--line)}
+  td{vertical-align:top;padding:12px 12px 12px 0;border-bottom:1px solid var(--line)}
+  td:first-child{font-weight:600;color:var(--ink)}
+  table.free td:first-child{font-weight:400;color:var(--text)}
+  .callout{background:var(--pink-bg);border-radius:12px;padding:14px 18px;margin:16px 0 20px}
+  .callout.amber{background:var(--amber-bg)}
+  .callout.blue{background:var(--blue-bg)}
+  .callout.gray{background:var(--soft)}
+  .callout p:last-child{margin:0}
+  .facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin:4px 0 22px}
+  .fact{background:var(--soft);border-radius:12px;padding:12px 14px;font-size:14px}
+  .fact b{display:block;font-size:15px;color:var(--ink);font-weight:600;margin-bottom:2px}
+  .duo{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:10px 0 18px}
+  .duo > div{border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+  .duo h4{margin-top:0}
+  blockquote{margin:6px 0 12px;padding:2px 0 2px 14px;border-left:3px solid #d63a7a;color:#3a3d4b}
+  .codewrap{position:relative;margin:8px 0 16px}
+  pre{background:var(--soft);border-radius:12px;padding:14px 16px;font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre-wrap;margin:0}
+  .copy{position:absolute;top:8px;right:8px;font:12px/1 inherit;border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 10px;cursor:pointer}
+  .qa details summary{font-weight:500}
+  .pager{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:36px 0 0;padding-top:20px;border-top:1px solid var(--line)}
+  .btn{display:inline-block;text-decoration:none;border-radius:999px;padding:11px 18px;font-weight:600;font-size:15px}
+  .btn.dark{background:var(--pill);color:#fff;margin-left:auto}
+  .btn.ghost{color:var(--pink);padding-left:0}
+  footer{border-top:1px solid var(--line);margin-top:28px;padding-top:16px;font-size:13px;color:var(--muted)}
+
+  /* Lecciones de la fase 4 */
+  .lessons{display:grid;grid-template-columns:220px minmax(0,1fr);gap:22px;margin:8px 0 28px}
+  .lgroup{font-size:12px;color:var(--muted);padding:12px 8px 4px}
+  .lgroup:first-child{padding-top:0}
+  .litem{display:flex;align-items:flex-start;gap:8px;width:100%;text-align:left;background:none;border:0;border-radius:9px;padding:7px 8px;font:inherit;font-size:14px;color:#3a3d4b;cursor:pointer}
+  .litem:hover{background:var(--soft)}
+  .litem.active{background:var(--pink-bg);color:var(--ink);font-weight:600}
+  .litem .dot{flex:0 0 12px;height:12px;margin-top:4px;border:1.5px solid #9a9db0;border-radius:50%}
+  .litem.seen .dot{background:#1f9d63;border-color:#1f9d63}
+  .litem .nm{flex:1}
+  .litem .kd{font-size:12px;color:var(--muted);font-weight:400;margin-top:1px}
+  .lview video{display:block;width:100%;border-radius:14px;background:#111;aspect-ratio:1280/952}
+  .lview .noguide{border-radius:14px;background:var(--soft);aspect-ratio:1280/952;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:15px;padding:20px;text-align:center}
+  .lview h3{margin:18px 0 2px}
+  .lview .dur{font-size:14px;color:var(--muted);margin-bottom:10px}
+  .lview ul{padding-left:20px;margin:6px 0 14px}
+  .lview li{margin:4px 0}
+  .lbtns{display:flex;flex-direction:column;align-items:flex-start;gap:10px;margin-top:6px}
+  .obtn{border:1px solid var(--ink);background:#fff;border-radius:999px;padding:9px 16px;font:inherit;font-size:14px;font-weight:600;color:var(--ink);cursor:pointer}
+  .obtn.done{border-color:#1f9d63;color:#1f9d63}
+  #progress b{color:var(--ink)}
+
+  @media (max-width:900px){
+    .layout{display:block;padding:0 14px 40px}
+    nav.side{position:sticky;top:0;z-index:5;background:#fff;max-height:none;display:flex;gap:4px;overflow-x:auto;padding:10px 0;border-bottom:1px solid var(--line);margin-bottom:22px;white-space:nowrap;scrollbar-width:none}
+    nav.side::-webkit-scrollbar{display:none}
+    .brand,.navgroup{display:none}
+    nav.side a{flex:0 0 auto;padding:9px 12px}
+    h1{font-size:30px} h2{font-size:28px}
+    .duo{grid-template-columns:1fr}
+    .lessons{grid-template-columns:1fr}
+    .lessons .lview{order:-1}
+  }
+
+  /* Agregados para la guía de Meta y migración */
+  [id]{scroll-margin-top:24px}
+  @media (min-width:901px){.cards{grid-template-columns:repeat(3,minmax(0,1fr))}}
+  .callout.green{background:#ecf8f1}
+  .inner a,.alt a,.back a,td a,.callout a,.meta a,ol.order a,ul.plain a,ul.check a,.lead a,p a{color:var(--pink);text-underline-offset:2px}
+  #codes td:last-child,#codes th:last-child{white-space:nowrap}
+  ol.steps > li > .meta{font-size:14px;color:#1f6f47;font-weight:500;margin:6px 0 2px}
+  .alt{font-size:14px;margin:8px 0 4px}
+  .back{font-size:13px;color:var(--muted);margin-bottom:8px}
+  .fid{font-weight:400;font-size:12px;color:var(--muted);margin-left:6px}
+  ul.kv{list-style:none;padding:0;margin:4px 0 12px}
+  ul.kv li{padding:6px 0;border-bottom:1px solid var(--line)}
+  ul.kv li:last-child{border-bottom:0}
+  ol.steps > li.must{border-left:3px solid #f0a020;padding-left:14px}
+  ol.steps .tag{font-style:normal;margin-left:6px}
+  figure{margin:10px 0 18px}
+  figure img{display:block;max-width:100%;border:1px solid var(--line);border-radius:12px}
+  figcaption{font-size:13px;color:var(--muted);margin-top:6px}
+  .duo > figure{border:0;padding:0;margin:0}
+  .vid{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#111;margin:10px 0 18px}
+  .vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  code{font:13px ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--soft);border-radius:6px;padding:1px 5px}
+  .search{width:100%;font:inherit;font-size:16px;padding:12px 14px;border:1px solid #c9cbd6;border-radius:12px;margin:6px 0 8px}
+  .search:focus{outline:2px solid #d63a7a;outline-offset:1px}
+  #qfallas .hit{display:block;text-decoration:none;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:6px 0;color:var(--ink)}
+  #qfallas .hit:hover{border-color:#c9cbd6}
+  .flash{animation:flash 1.8s ease-out}
+  @keyframes flash{0%{background:#fde6f0}100%{background:transparent}}
+</style>
+</head>
+<body>
+<div class="layout">
+<nav class="side" id="nav">
+  <div class="brand">Conectar Meta y migrar a Prisma</div>
+  <a href="#inicio">Inicio</a>
+  <div class="navgroup">El recorrido</div>
+  <a href="#conocer">1. Conocer la cuenta</a>
+  <a href="#salir">2. Salir del proveedor</a>
+  <a href="#conectar">3. Conectar</a>
+  <a href="#pago">4. Pago de Meta</a>
+  <a href="#activar">5. Escucha y activación</a>
+  <a href="#despues">6. Días siguientes</a>
+  <div class="navgroup">Para consultar</div>
+  <a href="#buscar">Buscar por código</a>
+  <a href="#fallas">Mapa de fallas</a>
+  <a href="#procedimientos">Número tomado y procedimientos</a>
+  <a href="#reservo">Cuentas Reservo</a>
+  <a href="#no-es-error">Parece error y no lo es</a>
+  <a href="#mensajes">Mensajes listos</a>
+  <a href="#preguntas">Preguntas del comercio</a>
+  <a href="#escalar">Cómo escalar</a>
+  <a href="#recursos">Reuniones y herramientas</a>
+  <a href="#pendientes">Por confirmar</a>
+</nav>
+
+<main>
+
+<!-- INICIO -->
+<section class="page" id="inicio">
+  <div class="eyebrow">Onboarding de clientes con Prisma · Health</div>
+  <h1>Primero el respaldo, después el número. Conectado <span class="grad">no es lo mismo que funcionando</span></h1>
+  <p class="lead">Para quien acompaña a un comercio a conectar WhatsApp, Facebook e Instagram con Meta, también cuando viene de otro agente de IA o proveedor de WhatsApp (Wati, ManyChat, Mercately, Botmaker, una agencia o la IA de Meta). Junta en un solo lugar la guía de migración a Prisma y el Mapa de fallas Meta.</p>
+
+  <div class="callout green"><p><b>Una cuenta está conectada cuando:</b> compartió su historial, llega un mensaje real a Chats, la respuesta le llega al teléfono del paciente y tiene método de pago.</p></div>
+
+  <h3>El recorrido tiene 6 fases. Entra a la que te toca</h3>
+  <div class="cards">
+    <a class="card" href="#conocer"><b>1. Conocer la cuenta</b><span>Preguntas y lo que debe tener listo</span><small>Antes de agendar</small></a>
+    <a class="card" href="#salir"><b>2. Salir del proveedor</b><span>Respaldo, liberación y corte</span><small>Antes del día 0</small></a>
+    <a class="card" href="#conectar"><b>3. Conectar</b><span>La reunión «Conexión Meta»</span><small>Día 0 · 8 pasos</small></a>
+    <a class="card" href="#pago"><b>4. Pago de Meta</b><span>La tarjeta y cómo cobra Meta</span><small>Día 0, sí o sí</small></a>
+    <a class="card" href="#activar"><b>5. Escucha y activación</b><span>El agente aprende y se enciende</span><small>Semanas 1 y 2</small></a>
+    <a class="card" href="#despues"><b>6. Días siguientes</b><span>«Algo pasó con mi WhatsApp»</span><small>Después de conectar</small></a>
+  </div>
+
+  <h3>En 30 segundos</h3>
+  <div class="facts">
+    <div class="fact"><b>Hoy conecta Health</b>Todas las conexiones con Meta las hace el equipo de onboarding de Health. Entras de oyente a las reuniones para aprender: pide que te inviten.</div>
+    <div class="fact"><b>Primero el respaldo</b>Cuando el número sale del proveedor anterior, su historial y su configuración se pierden.</div>
+    <div class="fact"><b>Un proveedor por número</b>Desde que el número se conecta a Prisma, el anterior deja de responder.</div>
+    <div class="fact"><b>Conectado no es funcionando</b>Antes de cerrar, comprueba que la respuesta del agente le llega al paciente.</div>
+    <div class="fact"><b>No reintentes a ciegas</b>Más de 10 intentos en 72 horas bloquean el número por 72 horas.</div>
+    <div class="fact"><b>Con Reservo, solo Reservo y Prisma</b>Con clientes Reservo nunca se nombra otra marca.</div>
+    <div class="fact"><b>El precio no se habla</b>El precio del agente lo ve el KAM, no el onboarding.</div>
+    <div class="fact"><b>Las fallas de Meta son de Meta</b>Díselo claro al comercio. Hasta hoy no hubo un comercio que no pudiéramos conectar.</div>
+  </div>
+
+  <div class="callout gray">
+    <p><b>Guías para usar con el comercio.</b> Son públicas: ábrelas en la reunión o mándale el link. Hablan de Reservo y de Prisma.</p>
+    <ul class="plain">
+      <li><a href="desbloqueo-whatsapp.html" target="_blank" rel="noopener">Guía de desbloqueo de WhatsApp</a>: cuando el número está tomado por otra plataforma.</li>
+      <li><a href="https://claude.ai/artifact/WMFxtJqg6geam5vzkQCgxn" target="_blank" rel="noopener">Guía de cobro de WhatsApp</a>: cuando pregunta por qué Meta le cobra.</li>
+      <li><a href="simulador-conexion-meta.html" target="_blank" rel="noopener">Simulador de conexión con Meta</a>: solo para el equipo. Practica el camino feliz y cuatro desvíos (sin portafolio, número en otra app, etiquetas automáticas y falla desconocida) antes de tu primera conexión.</li>
+    </ul>
+  </div>
+
+  <details>
+    <summary>Quién hace qué</summary>
+    <div class="inner">
+      <div class="tbl"><table>
+        <tr><th>Quién</th><th>Qué hace</th></tr>
+        <tr><td>Ventas (Reservo o KAM)</td><td>Vende, cierra el precio y deja la ficha de la cuenta. En clientes Reservo, las reuniones con el comercio las agenda siempre alguien de Reservo.</td></tr>
+        <tr><td>Onboarding Health (Daniel Guaycha)</td><td>Hoy hace todas las conexiones: desconecta al proveedor anterior, conecta el número a Meta en la reunión «Conexión Meta» y resuelve los errores de Meta.</td></tr>
+        <tr><td>Tú, quien asesora</td><td>Hoy entras de oyente a las reuniones de conexión y de onboarding, y aprendes a apoyar a Karla Lucero en el chat de Sebastián. Cuando partan las cuentas de AgendaPro que vendan ISR o KAM, acompañas la semana 1, enseñas Prisma, acompañas el encendido y gradúas la cuenta.</td></tr>
+        <tr><td>Equipo Prisma (Health)</td><td>Saca la configuración del proveedor anterior, arma el agente, activa las funcionalidades de cada cuenta y hace el alta técnica en Reservo.</td></tr>
+        <tr><td>Sebastián</td><td>El soporte del comercio por WhatsApp (+56 9 6203 0294): un agente de IA con el equipo detrás. Karla Lucero da ahí el soporte a los clientes de AgendaPro con Prisma. Es la cuenta 571846: ahí Health recibe los WhatsApp y los escalamientos, lleva el estado de cada comercio en el CRM de Prisma y tiene una ticketera que llega directo al ingeniero de la cuenta. Onboarding puede personificarla.</td></tr>
+      </table></div>
+      <p>Para enseñar a usar Prisma (Mi Agente, Simulador, Chats, CRM y automatizaciones, con los 8 videos) está la <a href="https://claude.ai/artifact/Gpevmxd4Hzy8aDSqMMs23N#inicio" target="_blank" rel="noopener">Guía Onboarding Prisma</a> de Valentina López. Esta guía cubre la conexión con Meta y la salida del proveedor anterior.</p>
+    </div>
+  </details>
+  <details>
+    <summary>Palabras que vas a ver</summary>
+    <div class="inner"><div class="tbl"><table>
+      <tr><th>Palabra</th><th>Qué es</th></tr>
+      <tr><td>Portafolio</td><td>El contenedor de Meta (Meta Business o Business Manager) donde viven el WhatsApp, el Instagram, la página de Facebook y las cuentas de publicidad del negocio</td></tr>
+      <tr><td>Activo</td><td>Cada cosa que vive en el portafolio: número de WhatsApp, página, Instagram, cuenta publicitaria</td></tr>
+      <tr><td>Control total</td><td>El permiso de administrador del portafolio. Sin él no se conecta nada. Lo contrario es acceso básico o parcial</td></tr>
+      <tr><td>Ventana de conexión</td><td>La ventana de Meta que se abre al conectar (en inglés, Embedded Signup; Meta a veces la llama «registro insertado»)</td></tr>
+      <tr><td>Coexistencia</td><td>El número funciona a la vez en la app WhatsApp Business del teléfono y en Prisma. Es la forma normal de conectar</td></tr>
+      <tr><td>Socio, proveedor o CRM</td><td>La plataforma conectada al número. Meta permite solo uno a la vez</td></tr>
+      <tr><td>Plataforma para empresas</td><td>En la app WhatsApp Business: Ajustes › Cuenta › Plataforma para empresas. Muestra a qué socio está conectado el número</td></tr>
+      <tr><td>Cuenta de mensajes</td><td>La cuenta de WhatsApp dentro del portafolio (antes «Cuentas de WhatsApp»). Ahí va el método de pago</td></tr>
+      <tr><td>Cuenta publicitaria</td><td>La cuenta para pagar anuncios. No sirve para pagar WhatsApp</td></tr>
+      <tr><td>Línea de crédito</td><td>Cuando el proveedor anterior pagaba los mensajes de Meta por el comercio. Hay que retirarla el día del corte</td></tr>
+      <tr><td>Kapso</td><td>El cobro gestionado: Kapso le cobra los mensajes a Prisma y Prisma se los traspasa al comercio. Solo en pesos chilenos o dólares</td></tr>
+      <tr><td>Reset del número</td><td>Pasar el número de WhatsApp Business a WhatsApp normal, esperar 24 horas y volver a Business. Libera el número (<a href="#p1">P1</a>)</td></tr>
+      <tr><td>Itinerario invertido</td><td>Armar y probar el agente en el simulador antes de conectar, y hacer el corte el mismo día que se enciende</td></tr>
+      <tr><td>Channels</td><td>El sistema que recibe la conexión con Meta</td></tr>
+      <tr><td>Escalar</td><td>Pasar el caso a una persona del equipo y, si hace falta, a un ticket prioritario con Meta (<a href="#p8">P8</a>)</td></tr>
+    </table></div></div>
+  </details>
+  <details>
+    <summary>Las reglas de oro</summary>
+    <div class="inner">
+      <h4>Para todos los canales</h4>
+      <ol class="order">
+        <li><b>Usa el Facebook del dueño o administrador del negocio.</b> Nunca el de un empleado ni el de la agencia. Después, el dueño comparte acceso.</li>
+        <li><b>Necesitas control total del portafolio.</b> Con acceso básico no se conecta nada.</li>
+        <li><b>Usa el portafolio que ya tiene el activo</b>, no crees otro. La única excepción es un portafolio marcado por Meta (<a href="#b6">B6</a>).</li>
+        <li><b>Nada de reintentar en bucle.</b> Conectar y desconectar una y otra vez lleva a bloqueos.</li>
+        <li><b>Si Meta bloqueó, no se toca nada.</b> Se espera y se escala con capturas.</li>
+        <li><b>Las fallas de Meta son de Meta.</b> Díselo claro al comercio.</li>
+      </ol>
+      <h4>Propias de WhatsApp</h4>
+      <ol class="order">
+        <li><b>El teléfono dice a quién está conectado el número</b>, pero la conexión solo está probada cuando un mensaje real llega a Chats y la respuesta sale.</li>
+        <li><b>Nunca desinstalar la app ni eliminar la cuenta del portafolio</b> si hay un proveedor conectado. Se desconecta desde el teléfono (<a href="#p2">P2</a>).</li>
+        <li><b>No cargar el método de pago dentro de la ventana de conexión.</b> Se toca Finalizar y se carga después en la cuenta de mensajes. Antes de confirmar, revisar la moneda.</li>
+        <li><b>Después de 2 desconexiones seguidas, esperar 8 a 12 horas</b> antes de volver a conectar (<a href="#p6">P6</a>).</li>
+        <li><b>Si no se sabe dónde está el número o no hay acceso:</b> reset de 24 horas (<a href="#p1">P1</a>), pero solo después de intentar recuperar el acceso.</li>
+        <li><b>Al terminar:</b> apagar las respuestas automáticas de la app y recomendar la verificación del negocio.</li>
+      </ol>
+    </div>
+  </details>
+  <details>
+    <summary>Qué no hacer nunca</summary>
+    <div class="inner">
+      <h4>Las 5 principales</h4>
+      <ol class="order">
+        <li><b>Reintentar, conectar y desconectar en bucle.</b> Meta lo lee como actividad sospechosa y bloquea.</li>
+        <li><b>Desinstalar la app o eliminar la cuenta del portafolio para sacar a otro proveedor.</b> Se desconecta desde el teléfono.</li>
+        <li><b>Crear un portafolio nuevo si el número ya está en uno.</b> Salvo un portafolio marcado por Meta (<a href="#b6">B6</a>).</li>
+        <li><b>Tocar algo si Meta bloqueó.</b> No desconectar, no mover el portafolio, no eliminar el número, no volver a verificar antes de 24 horas.</li>
+        <li><b>Cargar el método de pago dentro de la ventana de conexión.</b></li>
+      </ol>
+      <h4>Además</h4>
+      <ul class="plain">
+        <li>Dar de baja el número en el proveedor anterior: se libera, no se borra, o se pierde el nombre aprobado</li>
+        <li>Pedir o escuchar claves, PIN o tarjetas en voz alta: la reunión se graba</li>
+        <li>Hacer el corte un viernes</li>
+        <li>Cerrar la ventana de conexión sin tocar Finalizar</li>
+        <li>Cargar el pago en la cuenta publicitaria, confirmar sin revisar la moneda o usar tarjetas prepago</li>
+        <li>Reconectar como atajo cuando salen mensajes pero no entran (<a href="#d5">D5</a>)</li>
+        <li>Intentar varias veces seguidas para «forzar» el historial</li>
+        <li>Prender automatizaciones o campañas masivas apenas se conecta un número</li>
+        <li>Recomendar cambiar de teléfono para verificar sin una persona del equipo</li>
+        <li>Conectar otro número para salir de un bloqueo de socios: se pierde el historial (<a href="#b8">B8</a>)</li>
+        <li>Mencionar a otro comercio delante de un comercio</li>
+        <li>Hablar del precio del agente en el onboarding</li>
+      </ul>
+    </div>
+  </details>
+
+  <div class="pager"><a class="btn dark" href="#conocer">Siguiente: 1. Conocer la cuenta</a></div>
+</section>
+
+<!-- 1. CONOCER LA CUENTA -->
+<section class="page" id="conocer">
+  <h2>1. Conocer la cuenta</h2>
+  <p class="lead">Lo que más alarga una conexión no es Meta: es descubrir en la sesión que falta un tercero, una clave o el visto bueno al cobro. Cada «no sé» de esta página es un riesgo para el día de la conexión.</p>
+
+  <h3>Preguntas del primer contacto</h3>
+  <ol class="order">
+    <li><b>¿Qué proveedor tiene hoy el número?</b> Pregúntalo siempre, también en ventas de ISR y KAM. ¿Tuvo otro antes y canceló sin quitar la integración? <span class="meta">Ver <a href="#b4">B4</a> · <a href="#e1">E1</a></span></li>
+    <li><b>¿Está en la app WhatsApp Business del teléfono o solo por API?</b> Si está en la app, se conecta en coexistencia y se comparte el historial. Si está solo por API, el historial no viaja y hay que respaldarlo antes. <span class="meta">Ver <a href="#e2">E2</a></span></li>
+    <li><b>¿En qué portafolio de Meta está la cuenta de WhatsApp?</b> Si está en el del proveedor, hay que transferirla, y Meta puede demorar hasta 48 horas. Es la pregunta que más corre la fecha. <span class="meta">Ver <a href="#a2">A2</a> · <a href="#a5">A5</a></span></li>
+    <li><b>¿Quién tiene control total del portafolio?</b> Tiene que conectar alguien con control total. Si es de una agencia o un exempleado, pide ya el acceso. <span class="meta">Ver <a href="#a1">A1</a> · <a href="#a7">A7</a></span></li>
+    <li><b>¿Tiene el correo y la clave de su Facebook? ¿Le llega el código de dos pasos?</b> Desde aquí no podemos recuperar su cuenta. <span class="meta">Ver <a href="#a3">A3</a> · <a href="#a4">A4</a></span></li>
+    <li><b>¿Hubo un hackeo de la cuenta antes?</b> Avisa que puede tomar días. <span class="meta">Ver <a href="#a8">A8</a></span></li>
+    <li><b>¿Quién paga hoy los mensajes de Meta?</b> La tarjeta del comercio o la línea de crédito del proveedor. ¿Sabe que Meta cobra por mensaje, aparte de su plan? <span class="meta">Ver <a href="#e4">E4</a> · <a href="#pago">Pago de Meta</a></span></li>
+    <li><b>¿Tiene PIN de verificación en dos pasos?</b> Hay que desactivarlo o conocerlo. <span class="meta">Ver <a href="#b12">B12</a></span></li>
+    <li><b>¿Hay anuncios que lleven a ese WhatsApp?</b> Si hubiera que resetear el número, quedaría de 24 a 48 horas sin servicio.</li>
+    <li><b>¿Quién tiene el celular con el chip?</b> ¿Con qué cuenta de nube respalda los chats? ¿Tiene cupo de dispositivos vinculados? <span class="meta">Ver <a href="#b10">B10</a></span></li>
+    <li><b>¿Qué usa hoy del proveedor que no puede perder?</b> Recordatorios, seguimientos, respuestas a comentarios de Instagram o un CRM.</li>
+    <li><b>¿Uno o varios centros, uno o varios números?</b> Un link de conexión por número. Si es cadena, revisa <a href="#reservo">Cuentas Reservo</a> antes de prometer nada.</li>
+    <li><b>¿Usa gift cards en Reservo?</b> Hoy el agente no las reconoce.</li>
+  </ol>
+  <div class="callout amber"><p><b>Centros de salud o sexualidad: pregunta además si tuvieron bloqueos de WhatsApp antes.</b> Son los más expuestos a las políticas de Meta. Nada de envíos masivos los primeros días y, ante el primer bloqueo de 24 horas, se escala (<a href="#e3">E3</a>, <a href="#d9">D9</a>).</p></div>
+
+  <h3>Qué debe tener listo el comercio</h3>
+  <p>Pídeselo al agendar. Si falta algo, la columna de la derecha dice qué hacer.</p>
+  <div class="tbl"><table>
+    <tr><th>Qué</th><th>Por qué</th><th>Si no lo tiene</th></tr>
+    <tr><td>Facebook personal del dueño</td><td>Con él se crea el portafolio y se conecta. Si es de un empleado o de la agencia y esa persona se va, se pierde el portafolio y el número</td><td>Que cree uno personal antes. Crear una cuenta nueva para conectar está bien (<a href="#a6">A6</a>)</td></tr>
+    <tr><td>Correo, clave y celular de ese Facebook</td><td>Facebook suele pedir un código por SMS al iniciar sesión</td><td>Que recupere la clave antes en facebook.com › ¿Olvidaste tu contraseña? (<a href="#a3">A3</a>, <a href="#a4">A4</a>)</td></tr>
+    <tr><td>Portafolio con control total</td><td>Con acceso básico no se conecta. Debe ser el que ya tiene el número</td><td>Que le asignen control total. Si no tiene portafolio, se crea en la llamada (<a href="#a1">A1</a>, <a href="#a2">A2</a>)</td></tr>
+    <tr><td>Celular con el chip y WhatsApp Business actualizado</td><td>Ahí llega el código y con él se escanea el QR. Con batería y la app abierta</td><td>Sin teléfono no se conecta: se reagenda. Un número nuevo puede no ser elegible (<a href="#b5">B5</a>)</td></tr>
+    <tr><td>Listas automáticas apagadas</td><td>Si están activas, Meta no deja avanzar al ingresar el número</td><td>Apagarlas en Herramientas empresariales › Listas y esperar 5 minutos (<a href="#b3">B3</a>)</td></tr>
+    <tr><td>Saber si está en otro CRM</td><td>Meta permite un solo proveedor. El otro deja de responder</td><td>Si hay un CRM en uso, no conectar en la primera sesión: reunión propia (<a href="#b4">B4</a>, <a href="#e1">E1</a>)</td></tr>
+    <tr><td>Computador con Chrome</td><td>La conexión se hace en una ventana de Meta y se comparte pantalla. En Mac, si falla compartir la pantalla completa, comparte la pestaña</td><td>Se reagenda. Mejor sin bloqueador de anuncios (<a href="#b1">B1</a>)</td></tr>
+    <tr><td>Tarjeta de crédito del negocio, en moneda local</td><td>Sin pago no salen recordatorios ni, en algunos casos, las respuestas del agente. Las prepago y las virtuales suelen fallar</td><td>Que se sume quien la tiene. Ver <a href="#pago">Pago de Meta</a></td></tr>
+    <tr><td>Número liberado y PIN desactivado</td><td>Solo si viene de otro proveedor</td><td>Ver <a href="#salir">2. Salir del proveedor</a></td></tr>
+  </table></div>
+  <div class="callout"><p><b>Nadie pide ni recibe claves, PIN o números de tarjeta.</b> Pide un usuario nuevo para el equipo, nunca la clave del comercio. Nadie dice una contraseña ni una tarjeta en voz alta: la reunión se graba.</p></div>
+
+  <h3>Para agendar</h3>
+  <ul class="plain">
+    <li>La reunión se llama <b>«Conexión Meta»</b> y es la primera con el comercio. Dura una hora y media. Tienen que estar el dueño o quien decide y la persona de recepción.</li>
+    <li>Agéndala con tu correo de Reservo y duplica tus citas en ese calendario: si no, los KAM no ven tu disponibilidad.</li>
+    <li>El avance de cada cuenta se ve en el <a href="https://hnd-bo.agendaprops.com/bo/onboarding" target="_blank" rel="noopener">tablero de onboarding</a> del back office. Las cuentas Reservo tienen la etiqueta ámbar. Casi todo se marca solo. A mano se marcan «Info del proveedor anterior», «Casos convertidos en reglas», «Conversación → reserva», «Mandar reporte» y «Configuración por escrito».</li>
+    <li>Los mensajes de primer contacto y del día antes están en <a href="#mensajes">Mensajes listos</a>.</li>
+  </ul>
+
+  <div class="pager"><a class="btn ghost" href="#inicio">Anterior: Inicio</a><a class="btn dark" href="#salir">Siguiente: 2. Salir del proveedor</a></div>
+</section>
+
+<!-- 2. SALIR DEL PROVEEDOR -->
+<section class="page" id="salir">
+  <h2>2. Salir del proveedor anterior</h2>
+  <p class="lead">Solo aplica si el número viene de otro agente de IA o proveedor de WhatsApp. Cuando el número sale, su historial y su configuración se pierden: por eso primero se respalda.</p>
+
+  <h3>El proceso completo: 2 semanas</h3>
+  <div class="tbl"><table>
+    <tr><th>Etapa</th><th>Cuándo</th><th>Qué pasa</th><th>Para avanzar necesitas</th></tr>
+    <tr><td>Preparación</td><td>Antes del día 0</td><td>Ficha, respaldo del proveedor anterior, liberación del número y mensaje de preparación</td><td>La reunión «Conexión Meta» agendada</td></tr>
+    <tr><td>Conectar</td><td>Día 0, sesión 1</td><td>WhatsApp conectado a Meta, con historial y pago</td><td>Conectado en Configuración › Canales, sin aviso de pago y con una respuesta de prueba que llegó al teléfono</td></tr>
+    <tr><td>Escucha activa</td><td>Semana 1</td><td>El agente escucha y no responde. Se arma lo que sabe y el comercio prueba el simulador</td><td>El comercio probó al menos 10 casos reales y aprobó cómo responde</td></tr>
+    <tr><td>Activación</td><td>Semana 2, sesión 2</td><td>Prueba de punta a punta, se enciende el agente y se muestran Chats, CRM y automatizaciones</td><td>Agente atendiendo y las automatizaciones pedidas funcionando</td></tr>
+    <tr><td>Cierre</td><td>Fin de la semana 2</td><td>Resultados con sus números y graduación</td><td>Pasa a soporte</td></tr>
+  </table></div>
+  <ul class="plain">
+    <li><b>Una reunión por semana, como máximo.</b> Lo demás se resuelve con el simulador y el grupo de WhatsApp.</li>
+    <li><b>Si falta lo necesario, no se avanza.</b> Es mejor encender una semana después que encender un agente que no sabe responder.</li>
+    <li><b>Encenderlo lo decide el comercio.</b></li>
+    <li><b>El agente no se instala, se nutre.</b> Todo lo que sabe sale de la semana 1. Cada caso que manda el comercio se responde el mismo día.</li>
+  </ul>
+
+  <h3>El respaldo: lo pides en el primer contacto</h3>
+  <div class="tbl"><table>
+    <tr><th>Qué</th><th>Para qué</th></tr>
+    <tr><td>Usuario del proveedor con acceso a «Asistentes» (administrador)</td><td>Para que el equipo Prisma saque las instrucciones, las reglas y cuándo deriva</td></tr>
+    <tr><td>Historial de conversaciones, lo más largo posible</td><td>El tono, las palabras de sus pacientes y los casos para probar el agente</td></tr>
+    <tr><td>Flujos y automatizaciones que funcionan hoy</td><td>Para no apagar algo que funcionaba</td></tr>
+    <tr><td>Plantillas de WhatsApp aprobadas</td><td>Para saber cuáles hay</td></tr>
+  </table></div>
+
+  <h3>El pedido de liberación: lo manda el comercio</h3>
+  <p>El contrato con el proveedor es del comercio, así que el pedido lo hace él. El texto listo está en <a href="#mensajes">Mensajes listos</a>. Tiene que pedir:</p>
+  <ol class="order">
+    <li>Desactivar el PIN de dos pasos o compartirlo.</li>
+    <li>Confirmar en qué portafolio de Meta está la cuenta y transferirla si está en el del proveedor.</li>
+    <li>Confirmar de quién es la línea de crédito de Meta y retirarla el mismo día del corte. Desconectar al proveedor desde la app no elimina su línea de crédito (<a href="#b4">B4</a>).</li>
+    <li>Pagar cualquier deuda: un impago puede frenar la liberación.</li>
+    <li><b>No dar de baja el número, solo liberarlo.</b> Si lo borran, se pierde el nombre aprobado.</li>
+    <li>Fijar el día y la hora del corte: de martes a jueves, temprano. Nunca un viernes.</li>
+  </ol>
+
+  <h3>El día del corte: quién atiende</h3>
+  <p>Desde que el número se conecta a Prisma, el proveedor anterior deja de responder, y en la semana 1 nuestro agente tampoco responde. Acuérdalo antes:</p>
+  <div class="duo">
+    <div><h4>Conectar el día 0</h4><p><b>Conviene si</b> el comercio puede atender a mano una semana.</p><p>Se conecta en la sesión 1, el agente aprende de conversaciones reales y se enciende en la semana 2.</p></div>
+    <div><h4>Itinerario invertido</h4><p><b>Conviene si</b> el comercio no puede quedarse sin agente ni un día.</p><p>El agente se arma y se prueba en el simulador antes de conectar. El corte se hace el mismo día que se enciende.</p></div>
+  </div>
+  <div class="callout amber"><p><b>El comercio no da de baja al proveedor anterior hasta que nuestro agente esté respondiendo bien.</b> Con muchos números o una línea que no puede quedar sin atención, se conecta por tandas.</p></div>
+
+  <h3>Cuando el proveedor y la agenda no coinciden</h3>
+  <p>Si el proveedor dice un precio y la agenda otro, casi siempre tiene razón el proveedor: es el que hoy les habla a pacientes reales. Confírmalo con el comercio y <b>corrígelo en la agenda (Reservo o AgendaPro)</b>. El agente lee precios, servicios y horarios en vivo desde la agenda, así que cambiarlo en la configuración del agente no sirve.</p>
+
+  <p>Si el número no se deja liberar, sigue el orden de <a href="#procedimientos">Número tomado y procedimientos</a>.</p>
+
+  <div class="pager"><a class="btn ghost" href="#conocer">Anterior: 1. Conocer la cuenta</a><a class="btn dark" href="#conectar">Siguiente: 3. Conectar</a></div>
+</section>
+
+<!-- 3. CONECTAR -->
+<section class="page" id="conectar">
+  <h2>3. Conectar</h2>
+  <p class="lead">La reunión «Conexión Meta». Hoy la guía onboarding Health y tú entras de oyente: estos pasos te sirven para seguirla y entender qué pasa en cada momento. En cada paso: qué decirle, cómo sabes que salió bien y adónde ir si aparece otra cosa.</p>
+
+  <div class="callout green"><p><b>Los pasos 4 y 7 son obligatorios.</b> Sin historial o sin método de pago, la conexión no está terminada.</p></div>
+
+  <h3>Antes de los pasos, mira este video</h3>
+  <p>Así se ve una conexión a Meta exitosa, de principio a fin.</p>
+  <div class="vid"><iframe src="https://www.youtube-nocookie.com/embed/KfyJk98Pk9k" title="Conexión a Meta, paso a paso" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>
+
+  <h3>El día antes</h3>
+  <p>Manda el mensaje de preparación (<a href="#mensajes">Mensajes listos</a>). El comercio tiene que tener a mano:</p>
+  <ul class="check">
+    <li>El celular con el chip, con <b>WhatsApp Business actualizado</b>, batería y la app abierta</li>
+    <li>El <b>Facebook personal del dueño</b>, con control total del portafolio</li>
+    <li>Un computador para compartir pantalla</li>
+    <li>La <b>tarjeta de crédito</b> del negocio</li>
+    <li>Si viene de otro proveedor: el número ya liberado y el PIN desactivado</li>
+  </ul>
+  <div class="callout gray"><p><b>El acceso del comercio a AgendaPro.</b> Si le crean un correo para entrar, revísalo letra por letra antes de mandárselo. Ya pasó que un «+» en vez de un «-» dejó a un comercio sin poder entrar ni cambiar la clave.</p></div>
+
+  <h3>El link de conexión</h3>
+  <ul class="plain">
+    <li>Se genera en <b>Configuración › Canales › Conectar</b> o en el <a href="https://hnd-bo.agendaprops.com/bo" target="_blank" rel="noopener">back office de Prisma</a> (Comercio › Nueva conexión › Company ID). Nunca lo armes a mano.</li>
+    <li>Cambia cada vez que lo pides y vence. Si falla, genera uno nuevo. Un link por número.</li>
+    <li>Si la ficha dice que el comercio pagaba los mensajes con la <b>línea de crédito de su proveedor anterior</b>, marca «cobro gestionado por Kapso» en el back office antes de generar el link. Kapso solo financia en pesos chilenos o dólares.</li>
+    <li><span class="tag">Por confirmar</span>Quién genera y manda el link. Hoy lo hace onboarding Health, porque es quien conecta.</li>
+  </ul>
+
+  <h3>Qué camino toca</h3>
+  <div class="tbl"><table>
+    <tr><th>Dónde está hoy el número</th><th>Camino</th><th>Historial</th></tr>
+    <tr><td>En la app WhatsApp Business</td><td>Coexistencia: los 8 pasos, con QR. La app sigue funcionando en el teléfono</td><td>Se comparten hasta 6 meses de chats, una sola vez</td></tr>
+    <tr><td>Por API en otro proveedor</td><td>Cambio de proveedor con el mismo link. Se conservan el número, el nombre y las plantillas. Antes, desactivar la verificación en dos pasos (<a href="#e2">E2</a>, <a href="#b12">B12</a>)</td><td>No viaja: hay que respaldarlo antes</td></tr>
+    <tr><td>Tomado, no se deja conectar</td><td><a href="#procedimientos">Número tomado</a></td><td>Se respalda en cada etapa</td></tr>
+  </table></div>
+
+  <h3>Los 8 pasos</h3>
+  <ol class="steps">
+    <li id="paso1"><strong>Paso 1 · Abrir el link y entrar con el Facebook del dueño</strong>
+      <p>En nuestra página toca <b>Conectar WhatsApp</b> y se abre encima una ventana de Meta. Ahí entra con el Facebook del dueño. Si es un reintento, antes cierra todas las ventanas del intento anterior (<a href="#p5">P5</a>).</p>
+      <blockquote>«Toca el botón azul. Se va a abrir una ventana de Facebook: entra con tu cuenta personal, la del dueño.»</blockquote>
+      <div class="meta"><span>Salió bien si: ve su foto de Facebook arriba a la derecha de la ventana de Meta</span></div>
+      <p class="alt"><b>¿Algo distinto?</b> <a href="#b1">«Error al conectar» en nuestra página (B1)</a> · <a href="#a4">No llega el SMS de Facebook (A4)</a> · <a href="#a8">Facebook hackeado o marcado (A8)</a> · <a href="#p5">Es un reintento (P5)</a></p>
+    </li>
+    <li id="paso2"><strong>Paso 2 · Elegir el portafolio que ya tiene el número</strong>
+      <p>Meta pide elegir un portafolio en una lista. Se elige el que ya tiene el número. Si no tiene ninguno, en esa misma lista se crea uno con el nombre del negocio. <b>Nunca crees un portafolio nuevo</b> si ya existe uno con el número. Si el número no aparece, prueba la otra forma de entrar: el portafolio puede estar asociado a Instagram y no a Facebook.</p>
+      <blockquote>«¿En cuál de estos está tu WhatsApp? Si no estás seguro, revisamos juntos.»</blockquote>
+      <div class="meta"><span>Salió bien si: toca Siguiente y avanza sin mensaje rojo</span></div>
+      <p class="alt"><b>¿Algo distinto?</b> <a href="#b6">Cuentas publicitarias con estado no válido (B6)</a> · <a href="#a7">No se concedieron los permisos (A7)</a> · <a href="#a1">Solo acceso básico (A1)</a> · <a href="#a2">Varios portafolios (A2)</a></p>
+      <details><summary>Ver captura</summary><div class="inner"><figure><img src="img/paso-2-elegir-portafolio.jpg" alt="Paso 2: elegir el portafolio comercial" loading="lazy"><figcaption>«Completa la información de tu empresa», con la lista «Portafolio comercial». Captura real tomada con otro proveedor.</figcaption></figure></div></details>
+    </li>
+    <li id="paso3"><strong>Paso 3 · Escribir el número y el código que llega al teléfono</strong>
+      <p>Elige el país y escribe el número. Si Meta lo pide, llega un código a ese teléfono. <b>Aquí aparecen casi todos los mensajes rojos de Meta:</b> búscalo en <a href="#buscar">Buscar por código</a> antes de reintentar.</p>
+      <blockquote>«Escribe el número de WhatsApp del negocio. Si te llega un código a ese teléfono, escríbelo aquí.»</blockquote>
+      <div class="meta"><span>Salió bien si: el número queda sin rojo y se activa Siguiente</span></div>
+      <p class="alt"><b>¿Algo distinto?</b> <a href="#a5">El número está en otro portafolio (A5)</a> · <a href="#b3">Listas automáticas (B3)</a> · <a href="#b4">Conectado a otro CRM (B4)</a> · <a href="#b5">No es elegible (B5)</a> · <a href="#b2">«No cumple los requisitos» (B2)</a> · <a href="#b8">Número máximo de socios (B8)</a> · <a href="#a9">Facebook restringido (A9)</a> · <a href="#p9">Número tomado: qué probar primero (P9)</a></p>
+      <details><summary>Ver captura</summary><div class="inner"><figure><img src="img/paso-3-numero.jpg" alt="Paso 3: ingresar el número" loading="lazy"><figcaption>«Ingresa tu número de teléfono de WhatsApp Business». Captura real tomada con otro proveedor.</figcaption></figure></div></details>
+    </li>
+    <li id="paso4" class="must"><strong>Paso 4 · Escanear el QR y compartir el historial <span class="tag">Obligatorio</span></strong>
+      <p>La ventana dice «Importar contactos e historial de chat» y muestra un QR. Al comercio le llega un mensaje de Facebook en WhatsApp Business: toca <b>Conectar</b>, escanea y acepta compartir el historial. Así llegan sus contactos y los últimos 6 meses de chats. <b>Sin historial, el agente parte de cero.</b></p>
+      <blockquote>«Abre WhatsApp Business, toca el mensaje de Facebook, dale a Conectar, escanea el código y acepta compartir tus chats. Es muy importante, así el agente conoce tu negocio.»</blockquote>
+      <div class="callout amber"><p><b>Hay una sola oportunidad:</b> Meta deja pedir el historial una vez por conexión y dentro de las 24 horas. Si la ventana no pide QR, desconfía: el flujo te deja avanzar, pero no conecta. Vuelve atrás, desconecta y repite.</p></div>
+      <ul class="plain">
+        <li>Si el mensaje no llega: escanea desde WhatsApp Business › Dispositivos vinculados, o con el código de Ajustes › Cuenta › Plataforma para empresas. No con la cámara.</li>
+      </ul>
+      <div class="meta"><span>Salió bien si: el teléfono confirma que comparte contactos y chats, y la ventana avanza sola</span></div>
+      <p class="alt"><b>¿Algo distinto?</b> <a href="#b7">Error rojo en el QR (B7)</a> · <a href="#b9">El QR no escanea (B9)</a> · <a href="#b10">Pide Meta Verified (B10)</a> · <a href="#b11">Se cerró la app o se apagó el teléfono (B11)</a> · <a href="#d4">Conectado pero no llegan mensajes (D4)</a> · <a href="#d7">No llega el historial (D7)</a></p>
+      <details><summary>Ver captura</summary><div class="inner"><figure><img src="img/paso-4-qr-historial.jpg" alt="Paso 4: QR e historial" loading="lazy"><figcaption>«Importar contactos e historial de chat» con el QR y las instrucciones de Meta. Captura real tomada con otro proveedor.</figcaption></figure></div></details>
+    </li>
+    <li id="paso5"><strong>Paso 5 · Tocar Finalizar, no «Agregar método de pago»</strong>
+      <p>Aparece la pantalla de cuenta conectada con dos botones. Se toca <b>Finalizar</b> (Finish). La tarjeta se carga después, en el paso 7. <b>Si cierra con la X sin tocar Finalizar, la conexión no llega a Prisma</b>, aunque Meta diga que salió bien.</p>
+      <blockquote>«Toca Finalizar, el botón azul. La tarjeta la cargamos en un momento, por otro lado.»</blockquote>
+      <div class="meta"><span>Salió bien si: la ventana de Meta se cierra y nuestra página muestra en verde «WhatsApp conectado»</span></div>
+      <p class="alt"><b>¿Algo distinto?</b> <a href="#c1">Cargaron el pago en la ventana o no tocaron Finalizar (C1)</a> · <a href="#b1">«Error al conectar» (B1)</a> · <a href="#b12">Modo «Integrar número»: «Error al conectar» (B12)</a></p>
+      <details><summary>Ver captura</summary><div class="inner"><figure><img src="img/paso-5-finalizar.jpg" alt="Paso 5: tocar Finalizar" loading="lazy"><figcaption>«Your account is connected». En español los botones dicen Agregar método de pago y Finalizar.</figcaption></figure></div></details>
+    </li>
+    <li id="paso6"><strong>Paso 6 · Comprobar que llegan mensajes y que sale la respuesta</strong>
+      <p>Son dos pruebas. Primero, AgendaPro aparece como socio en Meta Business (cuenta de WhatsApp › Socios) y en el teléfono (Ajustes › Cuenta › Plataforma para empresas). Segundo, alguien le escribe al número desde otro teléfono: el mensaje llega a Chats <b>y</b>, cuando el agente o alguien del equipo responde, la respuesta le llega a ese otro teléfono.</p>
+      <blockquote>«Escríbele un WhatsApp a tu número desde otro teléfono, para ver que nos llega.»</blockquote>
+      <ul class="plain">
+        <li><b>Si el mensaje entra pero la respuesta no sale:</b> escala ese mismo día. Casi siempre es el pago: el agente responde en Prisma y al paciente no le llega nada (<a href="#c3">C3</a>).</li>
+        <li><b>Si se desconecta a los pocos minutos o Chats queda vacío:</b> escala. Vuelve a revisar unas horas después de la reunión, porque Meta puede cortar la conexión más tarde.</li>
+      </ul>
+      <div class="meta"><span>Salió bien si: el mensaje de prueba está en Chats y la respuesta llegó al otro teléfono</span></div>
+      <p class="alt"><b>¿Algo distinto?</b> <a href="#d4">Conectado pero no llegan mensajes (D4)</a> · <a href="#d1">Se desconecta a los 7 minutos (D1)</a> · <a href="#d12">Modo «Integrar número»: no envía ni recibe (D12)</a> · <a href="#p3">Cómo ver a qué socio está conectado (P3)</a></p>
+      <details><summary>Ver captura</summary><div class="inner"><figure><img src="img/paso-6-agendapro-socio.jpg" alt="Paso 6: AgendaPro como socio" loading="lazy"><figcaption>Meta Business con AgendaPro como socio con control total.</figcaption></figure></div></details>
+    </li>
+    <li id="paso7" class="must"><strong>Paso 7 · Cargar la tarjeta en la cuenta de WhatsApp <span class="tag">Obligatorio</span></strong>
+      <p>O comprobar que Kapso quedó cobrando. Sin pago, Meta no deja salir recordatorios, confirmaciones ni campañas, y en algunos casos tampoco las respuestas del agente. Nunca en la cuenta de publicidad. Antes de confirmar, revisar que la moneda sea la del país: después no se puede cambiar. El detalle está en <a href="#pago">4. Pago de Meta</a>.</p>
+      <blockquote>«Ahora cargamos la tarjeta de crédito en tu cuenta de WhatsApp. Sin esto no salen tus recordatorios. Fíjate que la moneda sea la de tu país antes de confirmar.»</blockquote>
+      <div class="meta"><span>Salió bien si: en el Resumen de la cuenta aparecen la tarjeta en Método de pago y la moneda local en Divisa</span></div>
+      <p class="alt"><b>¿Algo distinto?</b> <a href="#c2">La moneda quedó en otra moneda (C2)</a> · <a href="#c4">Meta rechaza cualquier tarjeta (C4)</a> · <a href="#c3">«Estoy al día» pero no salen mensajes (C3)</a> · <a href="#p4">Dónde cargarla (P4)</a> · <a href="#e4">No quiere pagar a Meta (E4)</a></p>
+      <details><summary>Ver captura</summary><div class="inner"><figure><img src="img/paso-7-metodo-de-pago.jpg" alt="Paso 7: método de pago" loading="lazy"><figcaption>Resumen de la cuenta de WhatsApp con el método de pago cargado y el botón Configuración de pagos.</figcaption></figure></div></details>
+    </li>
+    <li id="paso8"><strong>Paso 8 · Apagar las respuestas automáticas</strong>
+      <p>El mensaje de bienvenida y el de ausencia de WhatsApp Business se pisan con el agente. Apaga también ManyChat u otros bots en Instagram o Facebook.</p>
+      <blockquote>«Apaga el mensaje de bienvenida y el de ausencia del WhatsApp: ahora responde el agente.»</blockquote>
+      <div class="meta"><span>Salió bien si: los dos mensajes quedan apagados</span></div>
+      <p class="alt"><b>¿Algo distinto?</b> <a href="#d10">ManyChat en comentarios: el mensaje directo nunca llega (D10)</a> · <a href="#d3">Se desconecta por no abrir la app (D3)</a></p>
+    </li>
+  </ol>
+
+  <h3>Antes de cortar la llamada, revisa que</h3>
+  <ul class="check">
+    <li>Compartió el historial (<a href="#paso4">paso 4</a>)</li>
+    <li>Llegó un mensaje real a Chats y la respuesta le llegó al otro teléfono (<a href="#paso6">paso 6</a>)</li>
+    <li>La tarjeta quedó en la cuenta de WhatsApp, con la moneda del país, o Kapso quedó cobrando (<a href="#paso7">paso 7</a>)</li>
+    <li>El mensaje de bienvenida y el de ausencia quedaron apagados (<a href="#paso8">paso 8</a>)</li>
+    <li>Le pediste abrir WhatsApp Business seguido, sobre todo las primeras 24 horas: si lo deja unas dos semanas, Meta desconecta la coexistencia (<a href="#d3">D3</a>, <a href="#d7">D7</a>)</li>
+    <li>Dijiste en voz alta que nadie abra WhatsApp normal con ese número ni borre Business. Si se cerró WhatsApp Web, que lo vuelva a vincular (<a href="#d11">D11</a>)</li>
+    <li>Le recomendaste la verificación del negocio (abajo)</li>
+  </ul>
+
+  <h3>En la misma sesión 1</h3>
+  <ul class="plain">
+    <li>Muestra el simulador y acuerden los 10 casos reales que va a probar.</li>
+    <li>Levanta las reglas del negocio con ejemplos concretos.</li>
+    <li>Confirma <b>con nombre</b> quién retoma los chats que el agente escala. Escalar a un número que nadie atiende es el error más común.</li>
+    <li>Acuerden el nombre del agente y si se presenta como IA.</li>
+    <li>Deja agendada la sesión 2 antes de cortar y, ese mismo día, manda el resumen al grupo.</li>
+  </ul>
+  <figure><img src="img/escalamiento.jpg" alt="Configuración, Roles y escalamiento" loading="lazy"><figcaption>Configuración › Roles y escalamiento: aquí se define a quién avisa el agente cuando escala. Valídalo con nombre en la sesión 1.</figcaption></figure>
+
+  <h3>Después de la llamada</h3>
+  <p>En Configuración › Canales tiene que verse WhatsApp conectado y sin aviso de pago. Si se usó Kapso, los primeros minutos Prisma muestra «sin método de pago» aunque todo vaya bien: espera un rato y vuelve a mirar antes de alarmarte. Anota en la ficha la fecha y hora de conexión, si se compartió el historial, si quedó el pago y si la respuesta de prueba llegó al teléfono.</p>
+  <figure><img src="img/canales.jpg" alt="Configuración, Canales" loading="lazy"><figcaption>Configuración › Canales: una cuenta conectada a la que le falta la tarjeta en uno de sus números. El aviso naranja desaparece cuando la tarjeta queda cargada.</figcaption></figure>
+  <p><b>Instagram y Messenger</b> se conectan en Configuración › Canales. Conectar Instagram enciende solo los mensajes directos. Para responder comentarios hay que encenderlo aparte en la vista Redes sociales.</p>
+
+  <details id="verificacion">
+    <summary>Recomendado, no obligatorio: verificación del negocio</summary>
+    <div class="inner">
+      <p>No bloquea la conexión. Conviene porque los negocios verificados reciben soporte prioritario de Meta y sus plantillas se aprueban más rápido.</p>
+      <div class="vid"><iframe src="https://www.youtube-nocookie.com/embed/D0P-R9Xcm2M" title="Cómo verificar tu negocio y WhatsApp en Meta Business Manager" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>
+      <ul class="plain">
+        <li><b>Camino A:</b> Meta Business › Configuración › portafolio › Cuentas de mensajes › la cuenta › en el Resumen, <b>Verificación de la empresa › Iniciar verificación</b>.</li>
+        <li><b>Camino B:</b> Meta Business › Información del negocio › menú Verificación › <b>Verificar</b> › en la página nueva, abajo a la izquierda, <b>Iniciar verificación</b>.</li>
+      </ul>
+      <p><b>Ojo con este estado:</b> si dice «Verificada» y debajo «Error en la actualización · Se rechazó tu solicitud», el negocio sigue verificado. Lo que se rechazó fue una actualización.</p>
+      <figure><img src="img/verificacion-del-negocio.jpg" alt="Verificación del negocio" loading="lazy"><figcaption>Resumen › Verificación de la empresa › Iniciar verificación.</figcaption></figure>
+    </div>
+  </details>
+
+  <div class="pager"><a class="btn ghost" href="#salir">Anterior: 2. Salir del proveedor</a><a class="btn dark" href="#pago">Siguiente: 4. Pago de Meta</a></div>
+</section>
+
+<!-- 4. PAGO DE META -->
+<section class="page" id="pago">
+  <h2>4. Pago de Meta</h2>
+  <p class="lead">La tarjeta es de Meta, no de Prisma ni de Reservo. Meta cobra los mensajes que manda el negocio. Sin pago no salen recordatorios, confirmaciones, anuncios ni, en algunos casos, las respuestas del agente. Casi siempre se descubre tarde: por eso se resuelve en la sesión 1, sí o sí.</p>
+
+  <h3>Si venía con línea de crédito del proveedor anterior</h3>
+  <p>Se usa Kapso (ver <a href="#conectar">El link de conexión</a>). Que esté marcado no basta: después de conectar, comprueba que la respuesta de prueba llegue al teléfono. Ya pasó que Kapso aparecía como socio y Meta seguía bloqueando el envío por el pago.</p>
+  <p><span class="tag">Por confirmar</span>La capacitación dice Kapso y el kit pide además retirar la línea de crédito anterior y cargar la tarjeta del comercio el mismo día. Confirma con Javiera Castro qué aplica en cada cuenta.</p>
+
+  <h3>Cómo se carga la tarjeta</h3>
+  <ol class="order">
+    <li>Business Facebook › <b>Cuentas de mensajes</b> (o Cuentas de WhatsApp) › el número › <b>Configuración de pagos</b> › Métodos de pago › <b>Añadir</b>, el botón de arriba (los otros fallaron la semana del 9-nov).</li>
+    <li>Siempre en la <b>cuenta de WhatsApp</b>, nunca en la cuenta publicitaria. Estar al día con los anuncios no es estar al día con WhatsApp.</li>
+    <li>En <b>moneda local</b>: queda fija con el primer pago y no se puede cambiar (<a href="#c2">C2</a>).</li>
+    <li>Con tarjeta de crédito Visa o Mastercard. Las prepago, las virtuales y las de otro país suelen fallar.</li>
+    <li>Si hay varios números, la tarjeta se carga <b>por número</b>.</li>
+  </ol>
+
+  <h3>Si no deja guardar</h3>
+  <ul class="plain">
+    <li>Si pide «selecciona un estado», completa la dirección de la empresa en la información del negocio.</li>
+    <li>Si el botón está bloqueado, faltan permisos totales en el portafolio.</li>
+    <li>Si aparece una línea de crédito de otro proveedor, hay que retirarla primero (<a href="#b4">B4</a>). Si la moneda ya viene fijada por esa línea, ver <a href="#c2">C2</a>.</li>
+    <li>Si rechaza todas las tarjetas, ver <a href="#c4">C4</a>.</li>
+  </ul>
+  <div class="callout green"><p><b>Salió bien si:</b> en el Resumen de la cuenta de WhatsApp aparecen la tarjeta y la moneda, en Configuración › Canales de Prisma ya no está el aviso de pago y la respuesta de prueba llegó al teléfono.</p></div>
+
+  <h3>Cómo cobra Meta, para que se lo expliques</h3>
+  <ul class="plain">
+    <li>Lo que escriben los pacientes no se cobra.</li>
+    <li>Desde el 1-oct-2026 también se cobran las respuestas del negocio, con 1.000 gratis al mes por número.</li>
+    <li>Pasado eso, se cobra por mensaje entregado, según el país del paciente.</li>
+    <li>Si el paciente llega desde un anuncio que abre WhatsApp y se le responde dentro de 24 horas, se abre una ventana sin cobro.</li>
+    <li>Meta cobra el consumo a la tarjeta cargada en la cuenta de WhatsApp: no hay que «domiciliar» aparte.</li>
+  </ul>
+  <p>La guía para mandarle al comercio es <a href="https://claude.ai/artifact/WMFxtJqg6geam5vzkQCgxn" target="_blank" rel="noopener">Cobro de WhatsApp 2026</a>: tarifas por país, las dos ventanas y cómo pagar menos. Si su plan cubre parte del costo de Meta, está en el capítulo 7 de la KB, «Cobro de Meta por mensaje de WhatsApp».</p>
+  <div class="callout amber"><p><b>Si el comercio no sabía que Meta cobra aparte, la reunión se frena.</b> No fuerces: termina con Finalizar sin método de pago, acláralo con el comercial y la tarjeta se carga después (<a href="#e4">E4</a>). Lo ideal es que el comercial lo explique antes de la sesión.</p></div>
+
+  <div class="pager"><a class="btn ghost" href="#conectar">Anterior: 3. Conectar</a><a class="btn dark" href="#activar">Siguiente: 5. Escucha y activación</a></div>
+</section>
+
+<!-- 5. ESCUCHA Y ACTIVACIÓN -->
+<section class="page" id="activar">
+  <h2>5. Escucha y activación</h2>
+  <p class="lead">Semana 1: el agente escucha y no responde, se arma lo que sabe y el comercio lo prueba. Semana 2: se enciende y se gradúa. Para enseñar cada vista con video, usa la <a href="https://claude.ai/artifact/Gpevmxd4Hzy8aDSqMMs23N#ensenar" target="_blank" rel="noopener">Guía Onboarding Prisma</a>.</p>
+
+  <h3>Semana 1: escucha activa</h3>
+  <ol class="steps">
+    <li><strong>Mi Agente</strong> <span class="meta">/crm/prisma/mi-agente</span>
+      <ul>
+        <li>Apenas conecta, lee la agenda, el historial de WhatsApp y la web, y arma la primera versión del agente. Puede tardar unas 2 horas.</li>
+        <li>El comercio deja WhatsApp Business abierto hasta que termine de llegar el historial.</li>
+        <li>Después aparecen preguntas que salen de su propia información, por ejemplo: «cobró $25.000 casi siempre, pero el 3-oct dijo $28.000, ¿cuál vale?». Revísenlas juntos.</li>
+        <li>Lo clínico o lo dudoso lo decide el comercio. Ninguna pregunta bloquea la activación.</li>
+        <li>Si la cuenta no tiene Mi Agente, se hace en la vista Onboarding con la lista de preguntas del equipo Prisma.</li>
+      </ul></li>
+    <li><strong>Simulador</strong> <span class="meta">/crm/prisma/simulator</span>
+      <ul>
+        <li>El comercio escribe como si fuera paciente y marca lo que hay que cambiar. Mínimo 10 casos reales.</li>
+        <li>Respondes cada caso el mismo día.</li>
+        <li>Simular un escalamiento manda el aviso real al teléfono del centro: marca toda prueba con «PRUEBA» o usa la cuenta de pruebas 367953.</li>
+      </ul></li>
+    <li><strong>Configuración › Conocimiento</strong>
+      <ul>
+        <li>Lo que salió del simulador va a Conocimiento, a Preguntas frecuentes o a escalamiento.</li>
+        <li>Precios, servicios y equipo se corrigen en la agenda, nunca aquí.</li>
+      </ul></li>
+    <li><strong>Las conversaciones reales del proveedor anterior</strong>
+      <p>El equipo Prisma las prueba contra el agente en el simulador antes de decir «está listo».</p></li>
+  </ol>
+  <div class="duo">
+    <figure><img src="img/mi-agente-armando.jpg" alt="Mi Agente armando" loading="lazy"><figcaption>Mi Agente, armando: lee la agenda, el historial y la web. Mientras, el comercio elige el nombre del agente.</figcaption></figure>
+    <figure><img src="img/mi-agente-preguntas.jpg" alt="Mi Agente preguntas" loading="lazy"><figcaption>Cada pregunta sale de su propia información y dice qué hará el agente si nadie responde.</figcaption></figure>
+  </div>
+  <figure><img src="img/simulador.jpg" alt="Simulador" loading="lazy"><figcaption>Simulador: los casos que «esperan tu revisión» son los que tiene que aprobar.</figcaption></figure>
+
+  <h3>Semana 2: sesión 2</h3>
+  <ol class="order">
+    <li><b>Prueba de punta a punta:</b> mensaje, respuesta y reserva reales en su agenda, marcadas PRUEBA.</li>
+    <li><b>El comercio aprueba y se enciende el agente.</b></li>
+    <li><b>Chats</b> (/crm/prisma/conversations): «Requiere atención» es lo primero que se mira cada día. Se puede tomar un chat, devolverlo al agente o marcarlo resuelto. Cada respuesta se califica con me gusta o no me gusta. Si alguien del equipo escribe, la IA se apaga en ese chat y vuelve sola después de 10 minutos de silencio.</li>
+    <li><b>CRM</b> (/crm/prisma/crm/acquisition): las etapas van de nueva conversación a contactado, agendado y asistió. La tarjeta se mueve sola. Sin respuesta en 2 días, pasa a «Requiere atención».</li>
+    <li><b>Automatizaciones</b> (/crm/prisma/messaging): al conectar se crean 3 activas. Solo se enciende lo que el comercio pidió. Cada una tiene dos interruptores: el de la automatización y el de su segmento.</li>
+    <li>Los primeros días se revisan <b>todas</b> las conversaciones, todos los días.</li>
+  </ol>
+  <div class="callout amber"><p><b>Nada de automatizaciones ni campañas masivas apenas se conecta un número</b>, menos si tuvo bloqueos. Nunca dos automatizaciones con la misma plantilla, ni recordatorios para citas cuya hora de envío ya pasó: se disparan todos juntos y Meta lo lee como spam (<a href="#d8">D8</a>).</p></div>
+  <figure><img src="img/crm.jpg" alt="CRM de Prisma" loading="lazy"><figcaption>CRM: cada columna es una etapa y la tarjeta se mueve sola con la última cita del paciente. Datos de prueba.</figcaption></figure>
+
+  <h3>Se gradúa cuando están las cinco</h3>
+  <ul class="check">
+    <li>Simulador aprobado y catálogo completo</li>
+    <li>Agente atendiendo en vivo</li>
+    <li>Recordatorios funcionando, y una campaña si la pidió</li>
+    <li>Los casos del comercio cerrados o con fecha</li>
+    <li>Ningún incidente grave abierto</li>
+  </ul>
+  <p>Si falta una, se extiende una semana con plan y fecha. Al graduar, se muestran los resultados (conversación → reserva, en el Dashboard), el comercio da de baja al proveedor anterior y la cuenta pasa a soporte con Sebastián.</p>
+
+  <div class="pager"><a class="btn ghost" href="#pago">Anterior: 4. Pago de Meta</a><a class="btn dark" href="#despues">Siguiente: 6. Días siguientes</a></div>
+</section>
+
+<!-- 6. DÍAS SIGUIENTES -->
+<section class="page" id="despues">
+  <h2>6. Días siguientes</h2>
+  <p class="lead">Cuando el comercio escribe «algo pasó con mi WhatsApp». Ordenado por lo que dice el comercio, no por la causa técnica.</p>
+  <div class="tbl"><table>
+    <tr><th>Lo que dice el comercio</th><th>Qué puede ser</th></tr>
+    <tr><td>«Se desconectó el WhatsApp»</td><td><a href="#d1">D1 · Se desconecta solo a los minutos u horas</a><br><a href="#d2">D2 · Alguien sacó a AgendaPro como socio</a><br><a href="#d3">D3 · No abrió la app en días</a><br><a href="#d11">D11 · El número pasó a WhatsApp normal</a></td></tr>
+    <tr><td>«No me llegan los mensajes»</td><td><a href="#d4">D4 · Aparece conectado pero no llega nada</a><br><a href="#d5">D5 · Salen mensajes pero no entra ninguno</a><br><a href="#d6">D6 · Un mensaje suelto nunca llegó</a><br><a href="#d7">D7 · No llega el historial</a><br><a href="#d12">D12 · Modo «Integrar número»: no envía ni recibe</a></td></tr>
+    <tr><td>«Mis pacientes dicen que nadie les responde»</td><td><a href="#c3">C3 · Las respuestas no salen, casi siempre por el pago</a>. Escalar ese mismo día</td></tr>
+    <tr><td>«No salen los recordatorios»</td><td><a href="#c3">C3 · Pago en la cuenta publicitaria, tarjeta prepago o «Pago atrasado»</a></td></tr>
+    <tr><td>«Meta me bloqueó el número»</td><td><a href="#d8">D8 · Bloqueo o restricción después de conectar</a><br><a href="#d9">D9 · Bloqueo de 24 horas que se repite</a></td></tr>
+    <tr><td>«Instagram o Facebook no responde los comentarios»</td><td><a href="#d10">D10 · ManyChat u otra automatización en los comentarios</a></td></tr>
+  </table></div>
+  <p>Si lo que cuenta no es una falla de Meta sino del uso de Prisma («no me reconoce», «la IA me pisa los chats»), mira <a href="#no-es-error">Parece error y no lo es</a>.</p>
+
+  <div class="pager"><a class="btn ghost" href="#activar">Anterior: 5. Escucha y activación</a><a class="btn dark" href="#buscar">Siguiente: Buscar por código</a></div>
+</section>
+
+<!-- BUSCAR POR CÓDIGO -->
+<section class="page" id="buscar">
+  <h2>Buscar por código o mensaje de Meta</h2>
+  <p class="lead">Si Meta muestra un código entre paréntesis (por ejemplo, #3441061) o un mensaje, escríbelo aquí. También sirve una palabra: «QR», «moneda», «socio», «historial».</p>
+  <input type="search" id="q" class="search" placeholder="Código, mensaje o tema" autocomplete="off">
+  <p class="meta" id="qcount"></p>
+
+  <div class="tbl"><table id="codes">
+    <tr><th>Código</th><th>Mensaje o señal</th><th>Qué hacer</th><th>Ve a</th></tr>
+    <tr><td>3441061</td><td>«…desactiva las listas automáticas…»</td><td>Apagarlas en WhatsApp Business, esperar 5 min y seguir</td><td><a href="#b3">B3</a></td></tr>
+    <tr><td>2655093</td><td>«The business is already sharing this WhatsApp Business account with a partner»</td><td>Desconectar al socio actual desde la app y conectar</td><td><a href="#b4">B4</a></td></tr>
+    <tr><td>2655094</td><td>«Please disconnect your business platform to continue»</td><td>Desconectar al proveedor desde la app y esperar 15 min</td><td><a href="#b4">B4</a></td></tr>
+    <tr><td>3441049</td><td>«This phone number is already registered with the product»</td><td>Liberar del proveedor anterior y esperar 15 min</td><td><a href="#b4">B4</a></td></tr>
+    <tr><td>3441041</td><td>«La cuenta ya se agregó a otra cuenta comercial de Facebook»</td><td>Recuperar el acceso a ese portafolio. Si no se puede, reset de 24 h</td><td><a href="#a5">A5</a></td></tr>
+    <tr><td>3441045</td><td>«Your phone number isn't eligible…»</td><td>Si el número es nuevo, usar la app unos días antes de conectar</td><td><a href="#b5">B5</a></td></tr>
+    <tr><td>3441056</td><td>«…cuentas publicitarias con un estado no válido»</td><td>Conectar en un portafolio nuevo y limpio, o escalar</td><td><a href="#b6">B6</a></td></tr>
+    <tr><td>2655082</td><td>«The phone number is already linked to a Facebook Page»</td><td>Configuración › Cuentas › Páginas › Eliminar</td><td><a href="#p9">P9</a></td></tr>
+    <tr><td>2655145</td><td>«…the Facebook account you're signed in with is restricted from managing business assets»</td><td>Que conecte otra persona con control total del portafolio</td><td><a href="#a9">A9</a></td></tr>
+    <tr><td>1349246</td><td>«No se concedieron los permisos solicitados…»</td><td>Entrar con quien tiene control total, o pedir la página desde un portafolio propio</td><td><a href="#a7">A7</a></td></tr>
+    <tr><td>2859009 · 4612001</td><td>No llega el código de verificación de Facebook</td><td>Esperar unas horas, probar «usar otro método». Meta pide activar la verificación en dos pasos</td><td><a href="#a4">A4</a></td></tr>
+    <tr><td>2593107</td><td>El historial ya se pidió una vez en esta conexión</td><td>Se comparte una sola vez. Recuperarlo obliga a reconectar</td><td><a href="#d7">D7</a></td></tr>
+    <tr><td>2593109</td><td>El comercio no aceptó compartir el historial</td><td>Un solo intento más, con la app abierta</td><td><a href="#d7">D7</a></td></tr>
+    <tr><td>133016</td><td>Más de 10 registros en 72 horas</td><td>Bloqueo de 72 h. Esperar: reintentar lo alarga</td><td><a href="#p6">P6</a></td></tr>
+    <tr><td>133015</td><td>El número se acaba de borrar</td><td>Esperar al menos 5 min</td><td><a href="#p5">P5</a></td></tr>
+    <tr><td>133005</td><td>Modo «Integrar número»: «Error al conectar» sin mensaje rojo, o PIN de dos pasos incorrecto (lo ve el equipo técnico)</td><td>Desactivar la verificación en dos pasos y reconectar una vez</td><td><a href="#b12">B12</a></td></tr>
+    <tr><td>133008</td><td>Demasiados intentos con el PIN de dos pasos</td><td>Pedir el PIN o que lo desactive el proveedor anterior</td><td><a href="#b12">B12</a></td></tr>
+    <tr><td>133010</td><td>Modo «Integrar número»: conectado pero no envía ni recibe (lo ve el equipo técnico)</td><td>Escalar al equipo de Channels. Reconectar no lo arregla</td><td><a href="#d12">D12</a></td></tr>
+    <tr><td>141006 · 131042</td><td>Problema con el método de pago</td><td>No sale nada del negocio, ni las respuestas del agente. Revisar tarjeta, moneda, línea de crédito y Kapso. Escalar ese día</td><td><a href="#c3">C3</a></td></tr>
+    <tr><td>131031 · 368</td><td>Bloqueo o restricción de Meta después de conectar</td><td>No tocar nada. Esperar y escalar con capturas</td><td><a href="#d8">D8</a></td></tr>
+    <tr><td>141010 · 131000</td><td>Negocio sin verificar o perfil incompleto</td><td>Dice «Bloqueada», pero no es un baneo. Verificar el negocio y completar razón social, país y web</td><td><a href="#verificacion">Verificación</a></td></tr>
+    <tr><td>2534023</td><td>No sale la respuesta privada a un comentario (lo ve el equipo técnico)</td><td>Apagar ManyChat u otra automatización de comentarios</td><td><a href="#d10">D10</a></td></tr>
+    <tr><td>Sin código</td><td>«Error al conectar», «Cargando…» o «No se completó la autorización» en nuestra página</td><td>Chrome sin bloqueador, link nuevo y captura de la ventana de Meta</td><td><a href="#b1">B1</a></td></tr>
+    <tr><td>Sin código</td><td>«No cumple los requisitos» al lado del número</td><td>Escribir el número a mano para ver el motivo real</td><td><a href="#b2">B2</a></td></tr>
+    <tr><td>Sin código</td><td>«El número que ingresaste no está asociado a la empresa seleccionada»</td><td>El número quedó amarrado a una página, un Instagram o un anuncio de otro portafolio. Recuperar ese activo o escalar</td><td><a href="#a5">A5</a></td></tr>
+    <tr><td>Sin código</td><td>«Ya está registrado con una cuenta de WhatsApp»</td><td>Ajustes › Cuenta › Plataforma para empresas › Desconectar</td><td><a href="#p2">P2</a></td></tr>
+    <tr><td>Sin código</td><td>«Esta cuenta ya tiene el número máximo de socios» o «ya cuentas con un socio», con la pestaña Socios vacía</td><td>Limpiar socios desde el teléfono o reset</td><td><a href="#b8">B8</a></td></tr>
+    <tr><td>Sin código</td><td>Error rojo sin texto en el QR</td><td>Atrás y Siguiente para un QR nuevo</td><td><a href="#b7">B7</a></td></tr>
+    <tr><td>Sin código</td><td>La cámara dice «QR no válido» o el escaneo se queda pegado</td><td>Escanear desde la app, no con la cámara</td><td><a href="#b9">B9</a></td></tr>
+    <tr><td>Sin código</td><td>Al escanear el QR, WhatsApp pide Meta Verified</td><td>Desvincular un dispositivo que no se use</td><td><a href="#b10">B10</a></td></tr>
+    <tr><td>Sin código</td><td>La ventana no pide QR</td><td>No está entrando por coexistencia. Volver, desconectar y repetir</td><td><a href="#d4">D4</a></td></tr>
+    <tr><td>Sin código</td><td>Meta dice que salió bien, pero Prisma no lo ve</td><td>Cerró con la X sin tocar Finalizar. Repetir y tocar Finalizar</td><td><a href="#c1">C1</a></td></tr>
+    <tr><td>Sin código</td><td>Conectado, pero Chats vacío</td><td>Escalar con el número y la hora</td><td><a href="#d4">D4</a></td></tr>
+    <tr><td>Sin código</td><td>Los mensajes entran a Chats, pero las respuestas no le llegan al paciente</td><td>Casi siempre el pago. Escalar ese mismo día</td><td><a href="#c3">C3</a></td></tr>
+    <tr><td>Sin código</td><td>Se desconecta a los ~7 minutos o unas horas después</td><td>Regla de reintentos. Si se repite, escalar</td><td><a href="#d1">D1</a></td></tr>
+    <tr><td>Sin código</td><td>El número aparece como «limitado»</td><td>El nombre visible todavía no está aprobado. Esperar; si no avanza, escalar</td><td><a href="#escalar">Escalar</a></td></tr>
+    <tr><td>Sin código</td><td>«Cuenta restringida», a veces después de un reset</td><td>No reintentar. Escalar con capturas</td><td><a href="#d8">D8</a></td></tr>
+    <tr><td>Sin código</td><td>«Cuenta en revisión» o «Desactivado · Permanente»</td><td>No tocar nada. Escalar</td><td><a href="#d8">D8</a></td></tr>
+    <tr><td>Sin código</td><td>Bloqueo de 24 horas que vuelve cada vez que abre la app</td><td>Dejar la app quieta y escalar de inmediato</td><td><a href="#d9">D9</a></td></tr>
+    <tr><td>Sin código</td><td>Meta avisa que el número salió de WhatsApp Business</td><td>Volver a Business y reconectar</td><td><a href="#d11">D11</a></td></tr>
+    <tr><td>Sin código</td><td>«No se puede actualizar la información» al cambiar la moneda</td><td>La moneda no se cambia: reset o aceptar la moneda</td><td><a href="#c2">C2</a></td></tr>
+    <tr><td>Sin código</td><td>«Pago atrasado» en Billing Hub</td><td>Pagar cada cuenta de mensajes con el botón Pagar</td><td><a href="#c3">C3</a></td></tr>
+    <tr><td>Sin código</td><td>Línea de crédito a nombre de otro proveedor, no deja agregar pago</td><td>Pedirle al proveedor que la elimine</td><td><a href="#b4">B4</a></td></tr>
+    <tr><td>Sin código</td><td>El código de Meta no llega al correo</td><td>Revisar Promociones y Social antes de pedir otro</td><td><a href="#a4">A4</a></td></tr>
+    <tr><td>Sin código</td><td>«Your app is not subscribed to the message webhook» (lo ve el equipo técnico)</td><td>Escalar. No reconectar como atajo</td><td><a href="#d5">D5</a></td></tr>
+    <tr><td>Sin código</td><td>Nada de lo anterior</td><td>No gastes intentos. Captura de cada pantalla, escala y sigue con el simulador mientras tanto</td><td><a href="#escalar">Escalar</a></td></tr>
+  </table></div>
+  <div id="qfallas"></div>
+  <div class="callout blue"><p><b>Desconectar y volver a conectar arregla casi todo lo desconocido</b>, pero solo si todavía te quedan intentos dentro del límite de 10 en 72 horas.</p></div>
+
+  <div class="pager"><a class="btn ghost" href="#despues">Anterior: 6. Días siguientes</a><a class="btn dark" href="#fallas">Siguiente: Mapa de fallas</a></div>
+</section>
+
+<!-- MAPA DE FALLAS -->
+<section class="page" id="fallas">
+  <h2>Mapa de fallas</h2>
+  <p class="lead">Todas salen de casos reales del equipo. Cada una dice qué ves, qué hacer, cuánto esperar, cuándo escalar y qué decirle al comercio. El código gris (por ejemplo, WA-03) es su ficha en el repositorio <a href="https://github.com/agendapro/hnd-meta-cases" target="_blank" rel="noopener">hnd-meta-cases</a>, con capturas.</p>
+  <div class="callout gray"><p><b>Dos marcas:</b> <i>Escalar si se repite</i> = lo resuelves tú y escalas si vuelve a pasar después de las esperas. <i>Escalar a Meta</i> = ticket a Meta (<a href="#p8">P8</a>).</p></div>
+  <p class="meta"><b>Ir a:</b> <a href="#grupo-a">A · Antes de conectar</a> · <a href="#grupo-b">B · Durante la conexión</a> · <a href="#grupo-c">C · Método de pago</a> · <a href="#grupo-d">D · Días siguientes</a> · <a href="#grupo-e">E · Preguntas del comercio</a></p>
+
+  <h3 id="grupo-a">A · Antes de conectar: Facebook y portafolio</h3>
+
+  <details id="a1"><summary>A1 · Solo tiene acceso básico al portafolio <span class="fid">CMP-01</span></summary><div class="inner">
+    <p class="back">Aparece en: <a href="#conocer">Conocer la cuenta</a> · <a href="#paso2">Paso 2</a></p>
+    <ul class="kv">
+      <li><b>Qué ves:</b> el número, la página o el Instagram aparece en un portafolio, pero el comercio no lo puede conectar ni sacar porque tiene acceso básico. O el portafolio es de alguien que ya no está en la empresa.</li>
+      <li><b>Cómo confirmarlo:</b> Meta Business › Configuración › Usuarios › Personas. «Acceso parcial · Básico» no alcanza: necesita «Acceso total».</li>
+      <li><b>Qué hacer:</b> 1) si hay otra persona con control total, que se lo dé al Facebook del dueño; 2) pedir el activo desde un portafolio propio (para una página, ver <a href="#a7">A7</a>); 3) si es WhatsApp y no hay forma, reset (<a href="#p1">P1</a>) y conectar en un portafolio del dueño.</li>
+      <li><b>Cuánto esperar:</b> 24 horas del reset, o lo que tarde el dueño actual en aceptar.</li>
+      <li><b>Cuándo escalar:</b> si el dueño actual no acepta ni responde: ticket a Meta.</li>
+    </ul>
+    <blockquote>«Tu usuario tiene acceso básico a ese portafolio y para conectar necesitas control total. Si nadie te lo puede dar, hacemos el reset de 24 horas.»</blockquote>
+  </div></details>
+
+  <details id="a2"><summary>A2 · Varios portafolios y no sabe en cuál está el número <span class="fid">CMP-02</span></summary><div class="inner">
+    <p class="back">Aparece en: <a href="#conocer">Conocer la cuenta</a> · <a href="#paso2">Paso 2</a></p>
+    <ul class="kv">
+      <li><b>Qué ves:</b> varios portafolios, algunos vacíos, con nombres parecidos. A veces el WhatsApp está en uno y el Instagram en otro.</li>
+      <li><b>Qué hacer:</b> revisen juntos cada portafolio › Cuentas de mensajes. Usa el que <b>ya tiene el número</b> y revisa que tenga control total (<a href="#a1">A1</a>). Si no está en ninguno, pregunta si usan otro Facebook u otra persona tiene acceso (<a href="#a5">A5</a>); si no, reset (<a href="#p1">P1</a>).</li>
+      <li><b>Sugerencia:</b> después, eliminar los portafolios vacíos y juntar todo en uno solo.</li>
+    </ul>
+    <blockquote>«Para conectar usamos el portafolio donde ya está tu número. Después te recomendamos ordenar todo en un solo portafolio.»</blockquote>
+  </div></details>
+
+  <details id="a3"><summary>A3 · No sabe la clave de su Facebook <span class="fid">CMP-03</span></summary><div class="inner">
+    <p class="back">Aparece en: <a href="#conocer">Conocer la cuenta</a></p>
+    <ul class="kv">
+      <li><b>Qué hacer, en orden:</b> 1) recuperarla en facebook.com › ¿Olvidaste tu contraseña?; 2) ver si otra persona del portafolio le da acceso a un Facebook nuevo, así no se toca el número; 3) crear un Facebook nuevo está bien, pero el número puede haber quedado enlazado al viejo: reset (<a href="#p1">P1</a>).</li>
+      <li><b>Variantes que funcionaron:</b> registrar otro correo con clave nueva abrió la misma cuenta; crear un portafolio nuevo con un correo vigente; pedir el código por WhatsApp con «usar otro método» (<a href="#a4">A4</a>).</li>
+      <li><b>Importante:</b> desde aquí no podemos recuperar la cuenta de Facebook del comercio. Confírmalo antes de la sesión (<a href="#p10">P10</a>).</li>
+    </ul>
+  </div></details>
+
+  <details id="a4"><summary>A4 · No llega el código de verificación de Facebook <span class="fid">CMP-04</span></summary><div class="inner">
+    <p class="back">Aparece en: <a href="#paso1">Paso 1</a> · Códigos 2859009, 4612001</p>
+    <ul class="kv">
+      <li><b>Qué ves:</b> al iniciar sesión, Meta no manda el SMS o el código de dos pasos no llega.</li>
+      <li><b>Antes de esperar:</b> probar «usar otro método» y recibirlo por WhatsApp. Si la cuenta no logra completar los dos pasos (por ejemplo, tras un hackeo), que entre otra persona del equipo del comercio con acceso al portafolio. Si es un código por correo, revisar Promociones y Social.</li>
+      <li><b>Qué hacer:</b> esperar unas horas y reintentar. Si sigue, escalar (<a href="#p8">P8</a>). <b>No reintentar muchas veces:</b> pareció empeorar el bloqueo. <i>Escalar si se repite.</i></li>
+    </ul>
+    <p class="meta">Observación (documentación de Meta, 24-nov-2026): para Meta, 2859009 y 4612001 piden <b>activar la verificación en dos pasos</b> en la cuenta de Facebook antes de seguir (en la configuración del negocio o en Centro de cuentas › Contraseña y seguridad). Si aparece 2859030, Meta pide esperar unos minutos porque la cuenta inició sesión hace poco en un dispositivo nuevo.</p>
+  </div></details>
+
+  <details id="a5"><summary>A5 · El número está en otro portafolio o Meta lo marca como restringido <span class="fid">WA-01</span></summary><div class="inner">
+    <p class="back">Aparece en: <a href="#paso3">Paso 3</a> · Código 3441041</p>
+    <ul class="kv">
+      <li><b>Qué ves:</b> después del código de verificación, Meta dice: «La cuenta ya se agregó a otra cuenta comercial de Facebook. Solo puedes agregar esta cuenta de WhatsApp Business a una cuenta comercial de Meta. Para agregarla en este negocio, primero elimínala de [nombre del portafolio]».</li>
+      <li><b>Dato útil:</b> Meta dice el nombre del portafolio donde está el número. Úsalo para preguntar quién lo administra.</li>
+      <li><b>Qué hacer:</b> 1) preguntar: «¿Alguien más usó este número para publicidad o lo conectó a un portafolio? ¿Un exadministrador, una secretaria, la agencia?»; 2) si aparece, que elimine el número de su portafolio y el comercio lo agregue a mano en el suyo (<a href="#p5">P5</a>; ojo con <a href="#d1">D1</a> justo después); 3) antes del reset, revisar si el número está ligado a la página de Facebook de una agencia anterior (<a href="#p9">P9</a>); 4) si no se sabe, reset (<a href="#p1">P1</a>).</li>
+      <li><b>Regla de tiempo:</b> si el tercero no responde en 1 o 2 días, directo al reset. En un caso se perdieron unos 9 días esperando a la agencia.</li>
+      <li><b>Después de reconectar:</b> volver a enlazar el número en los anuncios Click-to-WhatsApp.</li>
+      <li><b>No hagas:</b> crear portafolios nuevos y reintentar esperando que Meta lo acepte.</li>
+      <li><b>Cuándo escalar:</b> si el mensaje habla de seguridad (<a href="#a8">A8</a>) o si el reset no libera el número. <i>Escalar si se repite.</i></li>
+    </ul>
+    <blockquote>«Tu número está vinculado a otro portafolio de Meta que no administras. Podemos recuperarlo pidiéndole a quien lo tenga que lo suelte, o liberarlo con un reset que toma 24 horas.»</blockquote>
+    <figure><img src="img/WA-01-cuenta-ya-agregada-a-otro-portafolio.jpg" alt="La cuenta ya se agregó a otra cuenta comercial" loading="lazy"></figure>
+    <p class="meta">Observación (documentación de Meta, 24-nov-2026): en la tabla de Meta, 3441041 (igual que 3441062) corresponde a «El número que ingresaste no está asociado a la empresa seleccionada». El mensaje de la captura es real; lo que no coincide es el código con el texto.</p>
+  </div></details>
+
+  <details id="a6"><summary>A6 · No entiende qué es un portafolio <span class="fid">CMP-06</span></summary><div class="inner">
+    <p class="back">Aparece en: <a href="#conocer">Conocer la cuenta</a></p>
+    <ul class="kv">
+      <li><b>Qué es:</b> el portafolio junta todo lo de la empresa en Meta: WhatsApp, Instagram, página de Facebook y publicidad.</li>
+      <li><b>El riesgo:</b> si lo crea alguien que no es el dueño y se va sin dejar accesos, se pierde el portafolio y todo lo conectado, incluida la posibilidad de cambiarse de proveedor en el futuro.</li>
+      <li><b>La regla:</b> se crea y se conecta con el Facebook del dueño. Después, el dueño comparte acceso a empleados y agencia con el correo de su Facebook. Todos deben saber correo y clave (<a href="#a3">A3</a>).</li>
+      <li><b>Comercio que nunca usó Meta:</b> el portafolio se crea de cero dentro de la ventana de conexión. Con varias sucursales, un link por número.</li>
+    </ul>
+  </div></details>
+
+  <details id="a7"><summary>A7 · Facebook: «No se concedieron los permisos» (la página está en el portafolio de otra persona) <span class="fid">FB-01</span></summary><div class="inner">
+    <p class="back">Aparece en: <a href="#paso2">Paso 2</a> · Código 1349246</p>
+    <ul class="kv">
+      <li><b>Qué ves:</b> en «Inicio de sesión con Facebook para empresas», Meta muestra «No se concedieron los permisos solicitados a los siguientes activos comerciales (#1349246)».</li>
+      <li><b>Cómo confirmarlo:</b> Configuración › Usuarios › Personas: el comercio con acceso básico y otra persona, por ejemplo una exempleada, con acceso total. Es el mismo caso que <a href="#a1">A1</a>.</li>
+      <li><b>Qué hacer:</b> desde el portafolio donde la dueña sí tiene acceso total: Configuración › Cuentas › Páginas › Agregar › Agregar una página existente. Escribir la URL: Meta manda una solicitud a quien administra hoy la página. Cuando la acepte, se conecta.</li>
+      <li><b>Regla:</b> pedir siempre acceso total al portafolio, no a la página, y que esa persona no se salga hasta que el comercio tenga el control. La solicitud le llega por correo.</li>
+      <li><b>Otras opciones, de la más simple a la más costosa:</b> que el dueño del portafolio quite la página o dé control total; soporte de Meta para recuperar el acceso; si interesa Instagram, ligarlo a una página nueva propia; crear una página nueva (se pierden seguidores y reseñas).</li>
+      <li><b>Cuándo escalar:</b> si quien administra no acepta o no responde: ticket prioritario (<a href="#p8">P8</a>). <i>Escalar si se repite.</i></li>
+    </ul>
+    <blockquote>«La página está en un portafolio que administra otra persona. Le enviamos una solicitud para que la pase a tu portafolio y en cuanto la acepte, conectamos. Si no responde, lo escalamos con Meta.»</blockquote>
+    <div class="duo">
+      <figure><img src="img/FB-01-permisos-no-concedidos-1349246.jpg" alt="Error 1349246" loading="lazy"></figure>
+      <figure><img src="img/FB-01-personas-acceso-basico.jpg" alt="Personas: acceso básico" loading="lazy"></figure>
+    </div>
+  </div></details>
+
+  <details id="a8"><summary>A8 · Cuenta de Facebook hackeada o marcada por Meta <span class="fid">CMP-05</span></summary><div class="inner">
+    <p class="back">Aparece en: <a href="#paso1">Paso 1</a></p>
+    <ul class="kv">
+      <li><b>Qué ves:</b> el comercio viene de un hackeo. Meta dice que esa cuenta no puede conectar, muestra un mensaje de seguridad, o conecta y horas o días después la cuenta queda restringida.</li>
+      <li><b>Qué hacer:</b> escalar <b>siempre</b> (<a href="#p8">P8</a>). Lo ideal es desbloquear la cuenta antes de conectar. Si ya conectó y quedó restringida, ver <a href="#d8">D8</a>.</li>
+      <li><b>Caso real:</b> los dos pasos solo se completaron desde la cuenta de otra persona del equipo. Conectó y Meta restringió el portafolio el mismo día; la revisión del comercio se rechazó. A los 7 días, el equipo abrió un ticket como Tech Provider y Meta lo revirtió el mismo día.</li>
+      <li><b>Cómo evitarlo:</b> si hubo hackeo, avisar antes de la sesión que puede tomar días. <i>Escalar a Meta.</i></li>
+    </ul>
+  </div></details>
+
+  <details id="a9"><summary>A9 · El Facebook de quien conecta está restringido para administrar activos <span class="fid">CMP-08</span></summary><div class="inner">
+    <p class="back">Aparece en: <a href="#paso3">Paso 3</a> · Código 2655145</p>
+    <ul class="kv">
+      <li><b>Qué ves:</b> «You can't create a WhatsApp Business account because the Facebook account you're signed in with is restricted from managing business assets…». La restricción está en el Facebook personal de quien inició sesión, no en el número.</li>
+      <li><b>Qué hacer:</b> que el comercio dé acceso al portafolio, con control total, a otra persona de la empresa o de AgendaPro, y que esa persona complete la conexión.</li>
+      <li><b>No hagas:</b> esperar la revisión en Business Support Home para conectar: demora días. Se puede pedir en paralelo.</li>
+      <li><b>Cuándo escalar:</b> si nadie más puede tener acceso al portafolio.</li>
+    </ul>
+    <blockquote>«Meta tiene restringida tu cuenta de Facebook para administrar activos de empresa. Para no esperar días, dale acceso a tu portafolio a otra persona y ella hace la conexión.»</blockquote>
+  </div></details>
+
+  <h3 id="grupo-b">B · Durante la conexión: mensajes de error</h3>
+
+  <details id="b1"><summary>B1 · Nuestra página solo dice «Error al conectar» <span class="fid">WA-08</span></summary><div class="inner">
+    <p class="back">Aparece en: <a href="#paso1">Paso 1</a> · <a href="#paso5">Paso 5</a></p>
+    <ul class="kv">
+      <li><b>Por qué pasa:</b> nuestra página muestra ese texto para cualquier falla de Meta. El mensaje real está dentro de la ventana de Meta.</li>
+      <li><b>Qué hacer:</b> que repita el intento en Chrome sin bloqueador, con un link nuevo, y saque captura del mensaje rojo de la ventana de Meta. Búscalo en <a href="#buscar">Buscar por código</a>. En el modo «Integrar número», si no hubo mensaje rojo, ver <a href="#b12">B12</a>.</li>
+      <li><b>Otros textos de nuestra página:</b> «No se completó la autorización» (cerró o canceló la ventana); «No se pudo cargar la configuración»; «Enlace no válido» (pedir un link nuevo); «Cargando…» que no termina (otro navegador, sin bloqueador). El éxito es «WhatsApp conectado».</li>
+    </ul>
+  </div></details>
+
+  <details id="b2"><summary>B2 · El número aparece como «No cumple los requisitos» <span class="fid">WA-24</span></summary><div class="inner">
+    <p class="back">Aparece en: <a href="#paso3">Paso 3</a></p>
+    <ul class="kv">
+      <li><b>Qué ves:</b> en la lista de números, el del comercio tiene la etiqueta «No cumple los requisitos» y no se puede elegir. La etiqueta es general: puede ser <a href="#a5">A5</a>, <a href="#b3">B3</a>, <a href="#b4">B4</a> u otra causa.</li>
+      <li><b>Primer paso, siempre:</b> elegir «Ingresar un nuevo número de teléfono» y escribirlo a mano. Así Meta muestra el mensaje rojo con el motivo real.</li>
+      <li><b>Causa vista: el número está vinculado a otra cuenta de WhatsApp.</b> En Cuentas de WhatsApp aparece «[número] (1 linked)» y, en Linked WhatsApp accounts, otro número (por ejemplo, uno de prueba +1 555…) es la cuenta principal. Qué se hizo: eliminar del portafolio la cuenta principal, esperar unas 4 horas y reconectar (<a href="#p5">P5</a>).</li>
+      <li><b>No hagas:</b> eliminar ni desinstalar la app, ni borrar la cuenta desde el teléfono. Se elimina solo la cuenta de WhatsApp en el portafolio.</li>
+      <li><b>Cuándo escalar:</b> si 4 horas después sigue igual.</li>
+    </ul>
+    <blockquote>«Tu número está vinculado a otra cuenta de WhatsApp dentro de tu portafolio. Vamos a eliminar esa otra cuenta del portafolio, sin tocar la app de tu teléfono; en unas 4 horas lo podemos conectar.»</blockquote>
+    <div class="duo">
+      <figure><img src="img/WA-24-no-cumple-los-requisitos.jpg" alt="No cumple los requisitos" loading="lazy"></figure>
+      <figure><img src="img/WA-24-linked-whatsapp-accounts.jpg" alt="Linked WhatsApp accounts" loading="lazy"></figure>
+    </div>
+  </div></details>
+
+  <details id="b3"><summary>B3 · Hay que desactivar las listas automáticas de WhatsApp Business <span class="fid">WA-03</span></summary><div class="inner">
+    <p class="back">Aparece en: <a href="#paso3">Paso 3</a> · Código 3441061</p>
+    <ul class="kv">
+      <li><b>Qué ves:</b> «Tu número de teléfono ya está vinculado a los eventos automáticos. Para usarlo en el registro insertado, desactiva las listas automáticas en Herramientas empresariales &gt; Listas…». Siguiente no avanza.</li>
+      <li><b>Qué hacer:</b> app WhatsApp Business › Herramientas empresariales (en iPhone, abajo; en Android, el ícono de tienda) › Listas. Desactivar las automáticas o eliminarlas. Cerrar las ventanas del intento y empezar de nuevo (<a href="#p5">P5</a>).</li>
+      <li><b>Cuánto esperar:</b> 5 minutos. Si sigue, 10 minutos y reintentar. Hay que apagarlas, no basta con borrarlas.</li>
+      <li><b>Cuándo escalar:</b> si se repite muchas veces después de las esperas. Si sigue, reset. <i>Escalar si se repite.</i></li>
+    </ul>
+    <figure><img src="img/WA-03-listas-3441061.jpg" alt="Error 3441061" loading="lazy"></figure>
+    <p class="meta">Observación (documentación de Meta, 24-nov-2026): Meta documenta este código (y uno parecido, 3441106) y solo pide desactivar las listas automáticas y reintentar.</p>
+  </div></details>
+
+  <details id="b4"><summary>B4 · El número está conectado a otro proveedor o CRM <span class="fid">WA-04</span></summary><div class="inner">
+    <p class="back">Aparece en: <a href="#conocer">Conocer la cuenta</a> · <a href="#paso3">Paso 3</a> · Códigos 2655093, 2655094, 3441049</p>
+    <ul class="kv">
+      <li><b>Qué ves:</b> la ventana dice que el número ya está con otro proveedor, o «no se puede conectar». Pasa con Kommo, Vambe, Mercately, ManyChat, Wati y otros.</li>
+      <li><b>Cómo confirmarlo:</b> en el teléfono, Ajustes › Cuenta › Plataforma para empresas (<a href="#p3">P3</a>). El portafolio a veces no lo muestra.</li>
+      <li><b>Qué hacer:</b> desconectar al proveedor desde el teléfono (<a href="#p2">P2</a>), esperar 5 minutos y empezar limpio (<a href="#p5">P5</a>). Si el error sigue, esperar los 15 minutos que pide Meta.</li>
+      <li><b>Variante: proveedor ya dado de baja.</b> Lo cancelaron hace semanas, el teléfono no muestra a nadie y la lista de socios está vacía, pero Meta dice que «ya cuenta con un socio», muestra una línea de crédito del proveedor y no deja agregar pago. Salida: reset (<a href="#p1">P1</a>). Conectó en la segunda reunión, 1 a 3 días después, con historial completo. Si dice «número máximo de socios», ver <a href="#b8">B8</a>.</li>
+      <li><b>Variante: proveedor con línea de crédito activa.</b> Algunos proveedores, como Vambe, crean una línea de crédito para el número. Desconectarlo desde el teléfono no la elimina: hay que pedirle al proveedor que la borre y desconecte al comercio desde sus servidores. Después, la moneda puede quedar la de esa línea (<a href="#c2">C2</a>).</li>
+      <li><b>No hagas:</b> desinstalar la app ni eliminar la cuenta del portafolio sin desconectar antes al proveedor.</li>
+    </ul>
+  </div></details>
+
+  <details id="b5"><summary>B5 · «Your phone number isn't eligible…» <span class="fid">WA-02</span></summary><div class="inner">
+    <p class="back">Aparece en: <a href="#paso3">Paso 3</a> · Código 3441045</p>
+    <ul class="kv">
+      <li><b>Por qué pasa:</b> el número tiene poco uso en la app WhatsApp Business (es nuevo o recién pasó a Business). Un número recién reseteado podría caer aquí.</li>
+      <li><b>Qué hacer:</b> que use la app normalmente un tiempo y se reintenta. Meta no dice cuántos días; en foros se habla de 7 como mínimo.</li>
+    </ul>
+  </div></details>
+
+  <details id="b6"><summary>B6 · «El negocio tiene cuentas publicitarias con un estado no válido» <span class="fid">WA-09</span></summary><div class="inner">
+    <p class="back">Aparece en: <a href="#paso2">Paso 2</a> · Código 3441056</p>
+    <ul class="kv">
+      <li><b>Qué ves:</b> antes del QR, Meta muestra el mensaje y solo deja Volver.</li>
+      <li><b>Por qué pasa:</b> Meta marcó el portafolio porque una de sus cuentas de publicidad está restringida.</li>
+      <li><b>Cómo confirmarlo:</b> Configuración › Cuentas › Cuentas publicitarias, o Business Support Home › Mis cuentas («Activos restringidos»).</li>
+      <li><b>Qué funcionó:</b> crear un portafolio nuevo y limpio con el Facebook del dueño y conectar ahí. Es la única excepción a la regla de no crear portafolios. Si el número ya está en el portafolio marcado, primero hay que sacarlo (<a href="#a5">A5</a>).</li>
+      <li><b>Si no quieren portafolio nuevo:</b> ticket a Meta (<a href="#p8">P8</a>). <i>Escalar si se repite.</i></li>
+    </ul>
+    <blockquote>«Meta tiene una restricción en tus cuentas de publicidad de este portafolio y por eso bloquea WhatsApp aquí. Lo más rápido es conectar WhatsApp en un portafolio nuevo. Si prefieres mantener este, lo revisamos con Meta.»</blockquote>
+    <figure><img src="img/WA-09-cuentas-publicitarias-invalidas-3441056.jpg" alt="Error 3441056" loading="lazy"></figure>
+  </div></details>
+
+  <details id="b7"><summary>B7 · Error rojo en el paso del QR <span class="fid">WA-05</span></summary><div class="inner">
+    <p class="back">Aparece en: <a href="#paso4">Paso 4</a></p>
+    <ul class="kv">
+      <li><b>Qué hacer:</b> Atrás y Siguiente para que salga un QR nuevo, y escanear otra vez con la app abierta.</li>
+      <li><b>No confundir:</b> si la cámara no escanea, ver <a href="#b9">B9</a>; si pide Meta Verified, ver <a href="#b10">B10</a>.</li>
+    </ul>
+  </div></details>
+
+  <details id="b8"><summary>B8 · «Número máximo de socios» sin socios visibles <span class="fid">WA-25</span></summary><div class="inner">
+    <p class="back">Aparece en: <a href="#paso3">Paso 3</a></p>
+    <ul class="kv">
+      <li><b>Qué ves:</b> Meta dice «Esta cuenta ya tiene el número máximo de socios asignados» o «se comparte con un socio», pero la lista de socios está vacía y el teléfono no muestra a nadie. Pide captura: falta el texto exacto y el código.</li>
+      <li><b>Por qué pasa:</b> tras conectar y desconectar varios chatbots, Meta deja socios «fantasma». Aunque la suscripción esté cancelada, el proveedor sigue figurando.</li>
+      <li><b>Qué hacer, en orden:</b> 1) revisar Plataforma para empresas en el teléfono y quitar el socio desde la app (<a href="#p2">P2</a>); 2) si no hay socio y el portafolio es del comercio, eliminar la cuenta de WhatsApp del portafolio, esperar (5, 15, 30 minutos, 1 hora) y reconectar; 3) si no alcanza, reset (<a href="#p1">P1</a>).</li>
+      <li><b>No hagas:</b> conectar otro número para salir del paso: se pierde el historial. Con historial de bloqueos, advierte que eliminar la cuenta del portafolio puede generar una alerta.</li>
+      <li><b>Cuándo escalar:</b> si el reset no libera el número. Si también hay conectores en otra lista de «Partners» o catálogos de negocios abandonados, escala al equipo Prisma con capturas. <i>Escalar si se repite.</i></li>
+    </ul>
+    <blockquote>«Meta todavía tiene registrado un proveedor anterior en tu número aunque ya no lo uses. Lo vamos a limpiar; si no se libera, hacemos el reset de 24 horas.»</blockquote>
+  </div></details>
+
+  <details id="b9"><summary>B9 · El QR no escanea o el escaneo se queda pegado <span class="fid">WA-26</span></summary><div class="inner">
+    <p class="back">Aparece en: <a href="#paso4">Paso 4</a></p>
+    <ul class="kv">
+      <li><b>Qué ves:</b> en iPhone la cámara dice «QR no válido», la cámara no abre nada, o el escaneo se cuelga.</li>
+      <li><b>Por qué pasa:</b> se escanea con la cámara en vez de con la app.</li>
+      <li><b>Qué hacer, en orden:</b> 1) escanear desde la app: Ajustes › Cuenta › Plataforma para empresas, o Dispositivos vinculados; 2) si el QR venció, generar uno nuevo; 3) si se cuelga, «usar código de acceso»; 4) si nada funciona, link nuevo y reintento limpio (<a href="#p5">P5</a>), vigilando la conexión como en <a href="#d4">D4</a>.</li>
+    </ul>
+    <blockquote>«No uses la cámara: abre WhatsApp Business, entra a Dispositivos vinculados y escanea desde ahí.»</blockquote>
+  </div></details>
+
+  <details id="b10"><summary>B10 · Al escanear el QR, WhatsApp pide Meta Verified <span class="fid">WA-27</span></summary><div class="inner">
+    <p class="back">Aparece en: <a href="#paso4">Paso 4</a></p>
+    <ul class="kv">
+      <li><b>Por qué pasa:</b> el teléfono tiene lleno el cupo de dispositivos vinculados.</li>
+      <li><b>Qué hacer:</b> desvincular un dispositivo que no se use y volver a escanear. No hace falta pagar Meta Verified.</li>
+    </ul>
+    <blockquote>«Tu WhatsApp ya tiene el máximo de dispositivos conectados. Cierra la sesión en uno que no uses y escaneamos de nuevo; no necesitas Meta Verified.»</blockquote>
+  </div></details>
+
+  <details id="b11"><summary>B11 · La app se cierra sola o el teléfono se apaga <span class="fid">WA-29</span></summary><div class="inner">
+    <p class="back">Aparece en: <a href="#paso4">Paso 4</a></p>
+    <ul class="kv">
+      <li><b>En medio de la conexión no hay problema:</b> volver a abrir la app, ir Atrás, generar un QR nuevo y escanear.</li>
+      <li><b>Si la app se cierra sola una y otra vez:</b> actualizarla y, si sigue, probar con otro teléfono. Una app que no abre lleva a <a href="#d3">D3</a> y corta el historial (<a href="#d7">D7</a>).</li>
+    </ul>
+  </div></details>
+
+  <details id="b12"><summary>B12 · Modo «Integrar número»: «Error al conectar» por el PIN de dos pasos <span class="fid">WA-31</span></summary><div class="inner">
+    <p class="back">Aparece en: <a href="#paso5">Paso 5</a> · Códigos 133005, 133008</p>
+    <ul class="kv">
+      <li><b>Qué ves:</b> el comercio eligió «Integrar número» (API, sin la app), la ventana terminó sin mensaje rojo y nuestra página dice «Error al conectar». El equipo técnico ve <code>Register failed … (code=133005)</code>.</li>
+      <li><b>Por qué pasa:</b> el número ya tenía verificación en dos pasos con otro PIN y Meta rechaza el registro.</li>
+      <li><b>Qué hacer:</b> desactivar la verificación en dos pasos (Administrador de WhatsApp › número › Configuración › Verificación en dos pasos) y reconectar <b>una vez</b>.</li>
+      <li><b>No hagas:</b> reintentar en bucle: Meta bloquea 72 horas después de 10 registros (133016).</li>
+    </ul>
+  </div></details>
+
+  <h3 id="grupo-c">C · Método de pago</h3>
+
+  <details id="c1"><summary>C1 · No cargar el pago en la ventana de conexión, y tocar Finalizar <span class="fid">WA-06</span></summary><div class="inner">
+    <p class="back">Aparece en: <a href="#paso5">Paso 5</a></p>
+    <ul class="kv">
+      <li><b>Regla:</b> en la ventana de conexión no se configura el pago. Se toca Finalizar y se carga después en la cuenta de mensajes (<a href="#p4">P4</a>). Sin Finalizar, la conexión no llega.</li>
+      <li><b>Si no llega el aviso de conexión:</b> generar un link nuevo y repetir (<a href="#p5">P5</a>). Puede conectar sin QR si el número ya se había conectado antes; vigila como dice <a href="#d4">D4</a>.</li>
+    </ul>
+  </div></details>
+
+  <details id="c2"><summary>C2 · La moneda del pago quedó en otra moneda <span class="fid">WA-19</span></summary><div class="inner">
+    <p class="back">Aparece en: <a href="#paso7">Paso 7</a></p>
+    <ul class="kv">
+      <li><b>Qué ves:</b> la moneda quedó en una moneda extraña (por ejemplo, dírham de Emiratos en un comercio de Chile) y Meta dice «No se puede actualizar la información. No puedes actualizar tu divisa, país/región o zona horaria…».</li>
+      <li><b>Lo clave:</b> una vez puesta, la moneda no se puede cambiar, ni el comercio ni Meta. Eliminar y volver a conectar no alcanza.</li>
+      <li><b>Qué funcionó:</b> eliminar la cuenta de WhatsApp del portafolio (desconectando antes cualquier proveedor), reset (<a href="#p1">P1</a>), reconectar y cargar el pago revisando la moneda antes de confirmar.</li>
+      <li><b>Variante: venía con línea de crédito de un proveedor.</b> Eliminada la línea, la moneda (y quizá la zona horaria) viene preseleccionada, generalmente en dólares. Salida rápida: que el comercio acepte pagar en esa moneda. Ruta: Cuentas de mensajes › Métodos de pago › Agregar método de pago. Si no acepta y hay tiempo, ofrecer el reset.</li>
+    </ul>
+    <figure><img src="img/WA-19-divisa-no-se-puede-actualizar.jpg" alt="No se puede actualizar la divisa" loading="lazy"></figure>
+  </div></details>
+
+  <details id="c3"><summary>C3 · «Estoy al día con Meta» pero no salen mensajes <span class="fid">WA-20</span></summary><div class="inner">
+    <p class="back">Aparece en: <a href="#paso7">Paso 7</a> · <a href="#despues">Días siguientes</a> · Códigos 131042, 141006</p>
+    <ul class="kv">
+      <li><b>Qué ves:</b> no salen recordatorios ni automatizaciones, o los mensajes entran a Chats pero las respuestas no le llegan al paciente.</li>
+      <li><b>Por qué pasa:</b> el pago está en la cuenta publicitaria y no en la de WhatsApp, la tarjeta es prepago y se quedó sin saldo, hay «Pago atrasado», sigue la línea de crédito anterior o Kapso no quedó cobrando.</li>
+      <li><b>Qué hacer:</b> revisar el pago en la cuenta de WhatsApp (<a href="#p4">P4</a>); cambiar o recargar la tarjeta; en Billing Hub › Cuentas de mensajes, pagar cada cuenta con «Pago atrasado» (puede haber una por número). Escalar ese mismo día.</li>
+      <li><b>Ojo:</b> desde el 1-oct-2026, con pago atrasado Meta rechaza también las respuestas del agente dentro de las 24 horas. En un caso, 25 de 25 respuestas fallaron en 3 horas mientras salían bien las del celular. Para el comercio se ve como «el agente dejó de contestar».</li>
+      <li><b>Efecto dominó:</b> el equipo empieza a contestar a mano y cada mensaje desactiva al agente en ese chat. Con el pago al día, revisar también eso.</li>
+      <li><b>Señal técnica:</b> los envíos fallan con <code>131042 BUSINESS_ELIGIBILITY_PAYMENT_ISSUE</code> aunque la conexión siga como disponible.</li>
+    </ul>
+  </div></details>
+
+  <details id="c4"><summary>C4 · Meta rechaza cualquier tarjeta <span class="fid">WA-21</span></summary><div class="inner">
+    <p class="back">Aparece en: <a href="#paso7">Paso 7</a></p>
+    <ul class="kv">
+      <li><b>Qué ves:</b> Meta rechaza siempre con un error general, aunque hay control total, las tarjetas funcionan, se probó con varias y en distintos horarios, e incluso con otra persona y su tarjeta.</li>
+      <li><b>Qué hacer:</b> probar otra tarjeta u otro horario. Si sigue, ticket a Meta (<a href="#p8">P8</a>) con captura del error exacto. Así se resolvió. <i>Escalar a Meta.</i></li>
+    </ul>
+  </div></details>
+
+  <h3 id="grupo-d">D · Días siguientes</h3>
+
+  <details id="d1"><summary>D1 · Conecta bien y se desconecta solo a los minutos u horas <span class="fid">WA-10</span></summary><div class="inner">
+    <p class="back">Aparece en: <a href="#paso6">Paso 6</a> · <a href="#despues">Días siguientes</a></p>
+    <ul class="kv">
+      <li><b>Qué ves:</b> sale el mensaje verde y a los 7 minutos más o menos, o unas horas después, se desconecta sin aviso. Pasó justo después de mover el número entre portafolios.</li>
+      <li><b>No confundir:</b> que se cierre WhatsApp Web al conectar es esperable; basta con volver a vincularlo.</li>
+      <li><b>Cómo confirmarlo:</b> la conexión aparece inactiva o no llegan mensajes. El teléfono puede seguir mostrando AgendaPro aunque esté desconectado (<a href="#p3">P3</a>).</li>
+      <li><b>Qué hacer:</b> regla de reintentos (<a href="#p6">P6</a>): reconectar una vez; a la 2.ª desconexión, esperar 8 a 12 horas; luego un 3.er intento. En el caso real quedó estable.</li>
+      <li><b>Cuándo escalar:</b> si después de la espera larga se sigue desconectando. <i>Escalar si se repite.</i></li>
+    </ul>
+  </div></details>
+
+  <details id="d2"><summary>D2 · Alguien del portafolio sacó a AgendaPro como socio <span class="fid">WA-14</span></summary><div class="inner">
+    <p class="back">Aparece en: <a href="#despues">Días siguientes</a></p>
+    <ul class="kv">
+      <li><b>Qué ves:</b> deja de llegar todo y AgendaPro ya no aparece en Plataforma para empresas. El equipo técnico ve <code>PARTNER_REMOVED</code> con <code>initiated_by = USER</code>.</li>
+      <li><b>Qué hacer:</b> preguntar quién tiene acceso al portafolio, explicar que no hay que sacar socios y reconectar (<a href="#p5">P5</a>).</li>
+      <li><b>Importante:</b> los mensajes que llegaron mientras estuvo desconectado se pierden, y los primeros 5 minutos tras reconectar pueden no procesarse.</li>
+    </ul>
+    <p class="meta">Observación (documentación de Meta, 24-nov-2026): Meta define el motivo <code>BUSINESS_DOWNGRADE</code> como que el comercio registró el número en WhatsApp normal. Si aparece, revisa también <a href="#d11">D11</a>.</p>
+  </div></details>
+
+  <details id="d3"><summary>D3 · Se desconecta después de días sin abrir la app <span class="fid">WA-15</span></summary><div class="inner">
+    <p class="back">Aparece en: <a href="#paso8">Paso 8</a> · <a href="#despues">Días siguientes</a></p>
+    <ul class="kv">
+      <li><b>Por qué pasa:</b> en coexistencia, Meta desconecta si el teléfono principal no abre WhatsApp Business en unos 14 días, o un dispositivo adicional en unos 30. También al cambiar de teléfono o volver a registrar el número.</li>
+      <li><b>Cómo evitarlo:</b> abrir la app seguido, aunque el agente responda todo.</li>
+      <li><b>Qué hacer:</b> reconectar (<a href="#p5">P5</a>).</li>
+    </ul>
+  </div></details>
+
+  <details id="d4"><summary>D4 · Aparece conectado pero no llegan mensajes, y al reconectar no pide QR <span class="fid">WA-11</span></summary><div class="inner">
+    <p class="back">Aparece en: <a href="#paso4">Paso 4</a> · <a href="#paso6">Paso 6</a> · <a href="#despues">Días siguientes</a></p>
+    <ul class="kv">
+      <li><b>Qué ves:</b> el número aparece conectado, pero Chats queda vacío. Al reconectar, la ventana no pide QR, «conecta» y a los minutos se vuelve a desconectar.</li>
+      <li><b>Cómo confirmarlo:</b> si AgendaPro no aparece en Socios del portafolio y el teléfono no muestra ningún socio, no hay conexión real.</li>
+      <li><b>Qué hacer:</b> reintento limpio (<a href="#p5">P5</a>). La conexión buena es la que <b>sí pide QR</b>. Reintentos según <a href="#p6">P6</a>.</li>
+      <li><b>Sin QR no siempre es falla:</b> puede ser normal si el número ya se conectó antes. Vigila unos minutos, luego unas horas, y confirma que llegan mensajes.</li>
+      <li><b>Cuándo escalar:</b> si sigue vacío, con el número y la hora. <i>Escalar si se repite.</i></li>
+    </ul>
+  </div></details>
+
+  <details id="d5"><summary>D5 · Salen mensajes, pero no entra ninguno durante horas <span class="fid">WA-16</span></summary><div class="inner">
+    <p class="back">Aparece en: <a href="#despues">Días siguientes</a></p>
+    <ul class="kv">
+      <li><b>Qué ves:</b> el equipo sigue enviando, pero no entra nada. El equipo técnico ve «Your app is not subscribed to the message webhook».</li>
+      <li><b>Caso real:</b> el número venía por API de otro proveedor, que lo liberó, pero Meta no actualizó el estado. Meta dijo que era un problema interno suyo y que no recomendaba reconectar.</li>
+      <li><b>Qué hacer:</b> escalar siempre (<a href="#p8">P8</a>). <b>No reconectar como atajo.</b> El comercio no lo puede arreglar. <i>Escalar a Meta.</i></li>
+    </ul>
+  </div></details>
+
+  <details id="d6"><summary>D6 · Un mensaje suelto de un cliente nunca llegó <span class="fid">WA-18</span></summary><div class="inner">
+    <p class="back">Aparece en: <a href="#despues">Días siguientes</a></p>
+    <ul class="kv">
+      <li><b>Qué ves:</b> un paciente dice que escribió y el agente no respondió; el resto llega normal.</li>
+      <li><b>Posible causa:</b> falla puntual de Meta en coexistencia: la app recibe el mensaje y Meta no nos lo pasa.</li>
+      <li><b>Qué hacer:</b> responder a mano y explicar que fue una falla de entrega de Meta. Si se repite, juntar número y hora y escalar. <i>Escalar si se repite.</i></li>
+    </ul>
+  </div></details>
+
+  <details id="d7"><summary>D7 · No llega el historial de chats <span class="fid">WA-17</span></summary><div class="inner">
+    <p class="back">Aparece en: <a href="#paso4">Paso 4</a> · <a href="#despues">Días siguientes</a> · Códigos 2593107, 2593109</p>
+    <ul class="kv">
+      <li><b>Posibles causas, de más a menos probable:</b> no aceptó compartirlo (2593109); ya se pidió una vez en esa conexión (2593107); la app estaba cerrada; la reconexión vino de un cambio de teléfono; no había chats; demora de Meta.</li>
+      <li><b>Señal en el teléfono:</b> un WhatsApp de la cuenta verificada Facebook Business, «Connect to the Business Platform», con un botón Connect. Si no lo tocó, pídele que lo abra.</li>
+      <li><b>Qué hacer:</b> esperar. Si de verdad hace falta, <b>un solo</b> intento: desconectar desde la app (<a href="#p2">P2</a>), reconectar con la app abierta y en pantalla, y pedir el historial enseguida.</li>
+      <li><b>Cómo evitarlo:</b> abrir la app seguido las primeras 24 horas.</li>
+      <li><b>No hagas:</b> varios intentos seguidos para forzarlo. <i>Escalar a Meta.</i></li>
+    </ul>
+    <figure><img src="img/WA-17-mensaje-meta-compartir-historial.jpg" alt="Mensaje de Facebook Business para compartir el historial" loading="lazy"></figure>
+  </div></details>
+
+  <details id="d8"><summary>D8 · Bloqueo o restricción de Meta poco después de conectar <span class="fid">WA-12</span></summary><div class="inner">
+    <p class="back">Aparece en: <a href="#despues">Días siguientes</a> · Códigos 131031, 368</p>
+    <ul class="kv">
+      <li><b>Qué ves:</b> conectó bien y Meta bloquea o limita el envío por 24, 72 horas o más; la cuenta queda «en revisión».</li>
+      <li><b>Causas vistas:</b> bloqueos anteriores (muy común en salud y sexualidad); de nuestro lado, automatizaciones superpuestas que dispararon cientos de mensajes al conectar (un paciente recibió 6 en 51 segundos); el comercio sacó al socio y borró la app.</li>
+      <li><b>Dos niveles:</b> en la app, «Cuenta en revisión», que suele resolverse el mismo día; en la cuenta de WhatsApp del portafolio, «Desactivado · Permanente», el caso grave (<a href="#d9">D9</a>).</li>
+      <li><b>Qué hacer:</b> no tocar nada (no desconectar, no mover el portafolio, no eliminar el número), esperar y escalar siempre con capturas del Administrador de WhatsApp (<a href="#p8">P8</a>).</li>
+      <li><b>Lo que dice Meta:</b> 1 o 3 días sin plantillas ni números nuevos; 5, 7 o 30 días sin enviar; bloqueo de cuenta sin fecha, solo apelando; desactivación permanente tras varios avisos. Apelar: Business Support Home › la infracción › Solicitar revisión (24 a 48 horas).</li>
+      <li><b>Mientras está en revisión:</b> cada vez que se vuelve a verificar antes de 24 horas, el conteo vuelve a cero. Dejar el teléfono quieto; los chats no se pierden. <i>Escalar a Meta.</i></li>
+    </ul>
+    <blockquote>«Meta restringió tu número y no es algo que podamos levantar nosotros directamente. No hagas cambios en la cuenta, vamos a levantar un ticket prioritario con Meta y te avisamos.»</blockquote>
+    <figure><img src="img/WA-12-guia-comercio-cuenta-en-revision.jpg" alt="Infografía cuenta en revisión" loading="lazy"><figcaption>Infografía que se le mandó al comercio durante la revisión.</figcaption></figure>
+  </div></details>
+
+  <details id="d9"><summary>D9 · Bloqueo de 24 horas que se repite cada vez que se abre la app <span class="fid">WA-13</span></summary><div class="inner">
+    <p class="back">Aparece en: <a href="#despues">Días siguientes</a></p>
+    <ul class="kv">
+      <li><b>Riesgo:</b> abrir, bloqueo, abrir, bloqueo… termina en bloqueo permanente.</li>
+      <li><b>Qué hacer:</b> que el comercio deje la app quieta y escalar de inmediato. El ciclo no se rompe sin un ticket a Meta.</li>
+      <li><b>Más probable en:</b> salud y sexualidad, o con bloqueos anteriores. En esos comercios se escala desde el primer bloqueo de 24 horas.</li>
+      <li><b>Guías que se usaron, por validar:</b> esperar sin tocar Verificar, verificar en otro teléfono con datos móviles y dejarlo en modo avión unas 2 horas. Cambiar de teléfono va contra la guía de desconexión: <b>no lo recomiendes sin una persona del equipo.</b> <i>Escalar a Meta.</i></li>
+    </ul>
+  </div></details>
+
+  <details id="d10"><summary>D10 · ManyChat u otra automatización en los comentarios <span class="fid">IG-01</span></summary><div class="inner">
+    <p class="back">Aparece en: <a href="#paso8">Paso 8</a> · <a href="#despues">Días siguientes</a> · Código 2534023</p>
+    <ul class="kv">
+      <li><b>Regla:</b> si hay automatizaciones de ManyChat u otra herramienta respondiendo comentarios o mensajes directos, hay que apagarlas. Si no, nuestro mensaje directo al comentario nunca llega.</li>
+      <li>Comercios que ya tenían Instagram o Facebook conectados pueden tener que reconectar para dar los permisos nuevos.</li>
+      <li>Para responder comentarios hay que encenderlo aparte en la vista Redes sociales.</li>
+    </ul>
+  </div></details>
+
+  <details id="d11"><summary>D11 · Meta avisa que el número salió de WhatsApp Business <span class="fid">WA-28</span></summary><div class="inner">
+    <p class="back">Aparece en: <a href="#paso8">Paso 8</a> · <a href="#despues">Días siguientes</a></p>
+    <ul class="kv">
+      <li><b>Por qué pasa:</b> alguien abrió WhatsApp normal con ese número y borró WhatsApp Business porque «sobraba».</li>
+      <li><b>Qué hacer:</b> volver a registrar el número en WhatsApp Business, reconectar (<a href="#p5">P5</a>) y volver a pedir el pago (<a href="#p4">P4</a>). Si llevaba más de 24 horas en normal, vuelve a Business al instante.</li>
+      <li><b>Cómo evitarlo:</b> decirlo en voz alta al terminar la conexión cuando varias personas usan el teléfono.</li>
+    </ul>
+    <blockquote>«El número se pasó a WhatsApp normal y por eso se desconectó. Hay que volver a WhatsApp Business y reconectar; pide al equipo que nadie abra WhatsApp normal con este número ni borre Business.»</blockquote>
+  </div></details>
+
+  <details id="d12"><summary>D12 · Modo «Integrar número»: aparece conectado pero no envía ni recibe <span class="fid">WA-32</span></summary><div class="inner">
+    <p class="back">Aparece en: <a href="#paso6">Paso 6</a> · <a href="#despues">Días siguientes</a> · Código 133010</p>
+    <ul class="kv">
+      <li><b>Cuándo pasa:</b> el número ya se había conectado antes (por ejemplo, en coexistencia) y ahora pasa a API. Channels lo da por registrado sin preguntarle a Meta.</li>
+      <li><b>Qué hacer:</b> escalar al equipo de Channels. Reconectar no lo arregla.</li>
+      <li><b>Cómo evitarlo:</b> por API, la conexión solo está probada con un mensaje de ida y otro de vuelta.</li>
+    </ul>
+  </div></details>
+
+  <h3 id="grupo-e">E · Preguntas del comercio sobre Meta</h3>
+
+  <details id="e1"><summary>E1 · «¿Mi otro CRM sigue respondiendo? ¿Puedo tener los dos?» <span class="fid">WA-22</span></summary><div class="inner">
+    <ul class="kv">
+      <li><b>Respuesta: no.</b> Meta permite un solo socio por número. Al desconectar el otro, deja de recibir y responder.</li>
+      <li><b>«¿Pruebo y, si no me gusta, vuelvo?»</b> Se puede, pero no conviene: conectar y desconectar seguido puede bloquear el número unas 24 horas.</li>
+      <li><b>Si el número está en uso en otro CRM, no conectar en la primera sesión.</b> Primero extraer los chats y entrenar al agente; después, una reunión propia coordinada con el comercio y su equipo de marketing. Con muchos números, por tandas.</li>
+      <li><b>«¿La agencia puede meter su bot?»</b> No: un proveedor por número. Con dos en Instagram responden dos bots y Meta puede bloquear por spam.</li>
+    </ul>
+    <blockquote>«Meta permite un solo proveedor conectado al número. Cuando conectemos, tu otro CRM deja de recibir y responder, así que antes asegúrate de que vas a dejar de usarlo.»</blockquote>
+  </div></details>
+
+  <details id="e2"><summary>E2 · «Vengo de un proveedor por API, ¿qué pasa con mi historial?» <span class="fid">WA-23</span></summary><div class="inner">
+    <ul class="kv">
+      <li><b>Respuesta:</b> si estaba por API, sin la app, el historial no viaja: hay que exportarlo del proveedor anterior. Las plantillas, el nombre visible y la calidad se conservan.</li>
+      <li><b>Para liberar el número:</b> el proveedor desactiva el PIN de dos pasos o comparte la cuenta.</li>
+      <li><b>Qué modo elegir:</b> coexistencia siempre que usen la app. «Integrar número» solo si no la usan; la página avisa «Deberás eliminar tu cuenta de WhatsApp Business actual». Antes, desactivar la verificación en dos pasos (<a href="#b12">B12</a>).</li>
+      <li><b>Si después se va a otro proveedor:</b> el número queda con un PIN puesto por AgendaPro. No se dicta: el comercio lo cambia en esa misma ruta.</li>
+    </ul>
+  </div></details>
+
+  <details id="e3"><summary>E3 · Salud o sexualidad: onboarding con más cuidado <span class="fid">CMP-07</span></summary><div class="inner">
+    <ul class="kv">
+      <li><b>Por qué:</b> son los que más llegan con bloqueos y los más expuestos a las políticas de Meta. Agendar citas está permitido; vender productos por WhatsApp sube el riesgo.</li>
+      <li><b>Qué hacer:</b> preguntar antes por bloqueos, explicar qué no decir por WhatsApp, nada de envíos masivos los primeros días y escalar ante el primer bloqueo de 24 horas (<a href="#d9">D9</a>).</li>
+    </ul>
+  </div></details>
+
+  <details id="e4"><summary>E4 · «¿Por qué Meta me cobra? Mi plan lo incluye» <span class="fid">WA-30</span></summary><div class="inner">
+    <p class="back">Aparece en: <a href="#conocer">Conocer la cuenta</a> · <a href="#paso7">Paso 7</a></p>
+    <ul class="kv">
+      <li><b>Qué ves:</b> al cargar la tarjeta, el comercio no quiere porque creía que su plan lo incluía. La reunión se frena.</li>
+      <li><b>Qué hacer:</b> para evitarlo, que el comercial explique el cobro por mensaje antes de la sesión. Si sale en la sesión, no forzar: Finalizar sin pago (<a href="#c1">C1</a>), aclararlo con el comercial y cargarla después. Sin tarjeta no salen recordatorios (<a href="#c3">C3</a>).</li>
+      <li><b>Cuándo escalar:</b> si no acepta el cobro, al comercial.</li>
+    </ul>
+  </div></details>
+
+  <div class="pager"><a class="btn ghost" href="#buscar">Anterior: Buscar por código</a><a class="btn dark" href="#procedimientos">Siguiente: Número tomado y procedimientos</a></div>
+</section>
+
+<!-- PROCEDIMIENTOS -->
+<section class="page" id="procedimientos">
+  <h2>Número tomado y procedimientos</h2>
+  <p class="lead">Que el número no se libere es el problema más común en los cambios de proveedor: 7 de 18 comercios entre septiembre y noviembre de 2026, y 6 de ellos necesitaron una segunda reunión o más. Ve en este orden y no saltes directo al reset.</p>
+
+  <h3>Cuando el número no se libera</h3>
+  <ol class="order">
+    <li><b>Quitar al socio desde el teléfono.</b> WhatsApp Business › Ajustes › Cuenta › <b>Plataforma para empresas</b> › Desconectar (<a href="#p2">P2</a>). Sirve también cuando el número sigue registrado en Business Suite o en otra plataforma.</li>
+    <li><b>Quitar al socio en Meta.</b> Business Facebook › <b>Cuentas de mensajes</b> › Socios › Administrar › Suprimir acceso. Meta separó hace poco las «cuentas de WhatsApp» de las «cuentas de mensajes»: el socio está en las de mensajes. Si hay varias, confirma el número en Cuentas de WhatsApp.</li>
+    <li><b>Desconectar la IA de Meta.</b> WhatsApp Business › Herramientas para empresas › <b>Meta Business Agent</b> › Respuestas del agente › «Desconectar y eliminar mi IA». No aparece en Plataforma para empresas.</li>
+    <li><b>Página de Facebook ajena.</b> Revisar si el número está ligado a la página de una agencia anterior y desconectarlo. Código 2655082: Configuración › Cuentas › Páginas › Eliminar.</li>
+    <li><b>Apagar las listas automáticas</b> de WhatsApp Business (3441061). Apagarlas, no borrarlas, y esperar 5 minutos (<a href="#b3">B3</a>).</li>
+    <li><b>Portafolio del comercio sin socio visible:</b> eliminar la cuenta de WhatsApp del portafolio, esperar y reconectar (<a href="#b8">B8</a>).</li>
+    <li><b>Portafolio de un tercero que responde rápido:</b> pedirle que lo libere (<a href="#a5">A5</a>). Si no responde en 1 o 2 días, al reset.</li>
+    <li><b>Esperar.</b> Después de liberar, Meta puede tardar de minutos a horas. «En proceso de cancelación del registro» quiere decir que vas bien. Si sale «servidores no disponibles», reinicia el flujo desde cero.</li>
+    <li><b>Socio invisible.</b> Si Socios está vacío y Meta igual dice «ya cuentas con un socio», el conector anterior puede estar en otra lista de «Partners» o en catálogos de negocios abandonados. Escala al equipo Prisma con capturas.</li>
+    <li><b>Reset del número, como último recurso</b> (<a href="#p1">P1</a>). Mándale al comercio la <a href="desbloqueo-whatsapp.html" target="_blank" rel="noopener">guía de desbloqueo en 4 pasos</a>. Antes, avísale: el número queda sin servicio ese tiempo, se pierde el catálogo de WhatsApp Business y hay que pausar los anuncios que llevan al número. Nunca desinstales la app sin hacer antes la copia de seguridad.</li>
+  </ol>
+  <div class="callout amber"><p><b>Otra salida que funcionó:</b> crear un portafolio nuevo desde el mismo flujo de conexión. El costo es que el comercio queda con dos portafolios y necesita acceso a ambos para sus anuncios. <b>Conectar y desconectar seguido</b> puede bloquear el número unas 24 horas, y cada intento cuenta para el límite de 10 en 72 horas.</p></div>
+
+  <h3>Procedimientos</h3>
+
+  <details id="p1"><summary>P1 · Reset del número: Business, normal, esperar, Business <span class="fid">WA-P01</span></summary><div class="inner">
+    <p><b>Para qué sirve:</b> liberar un número enlazado a un portafolio, un Facebook o un proveedor al que el comercio no tiene acceso, o despegar datos que Meta dejó fijos, como la moneda. Antes, intenta siempre recuperar el acceso (<a href="#p9">P9</a>).</p>
+    <ol class="order">
+      <li>Si hay un proveedor conectado, desconectarlo antes (<a href="#p2">P2</a>). En el caso de la moneda (<a href="#c2">C2</a>), si el comercio tiene acceso al portafolio, eliminar primero la cuenta de WhatsApp de ese portafolio.</li>
+      <li>El comercio respalda los chats.</li>
+      <li>Pasa el número de WhatsApp Business a WhatsApp normal: instala WhatsApp normal en el mismo teléfono, verifica el número por llamada o SMS y restaura la copia. No se toca «Eliminar mi cuenta» en ningún momento.</li>
+      <li>Espera <b>24 horas</b>. Con mucha urgencia, mínimo 16; nunca menos. En reuniones se vio hasta 48.</li>
+      <li>Vuelve a WhatsApp Business, restaura el respaldo y conecta desde cero (<a href="#p5">P5</a>).</li>
+    </ol>
+    <p><b>Efectos vistos:</b> libera el número de todos los portafolios y socios; el perfil de WhatsApp Business se reinicia (horarios y web en blanco); hay que volver a enlazar los anuncios; el historial llegó completo en al menos dos casos.</p>
+    <p><b>Para el comercio:</b> la <a href="desbloqueo-whatsapp.html" target="_blank" rel="noopener">guía de desbloqueo en 4 pasos</a> reemplaza a la guía PDF anterior, que estaba desactualizada. Tiene los pasos para Android y iPhone.</p>
+  </div></details>
+
+  <details id="p2"><summary>P2 · Desconectar otro proveedor desde el teléfono <span class="fid">WA-P02</span></summary><div class="inner">
+    <ol class="order">
+      <li>En la app WhatsApp Business del número: <b>Ajustes</b> › <b>Cuenta</b> › <b>Plataforma para empresas</b>.</li>
+      <li>Tocar el proveedor conectado › <b>Desconectar</b> › confirmar › Siguiente › Confirmar.</li>
+      <li>Esperar unos 5 minutos. Si Meta pide 15 (2655094, 3441049), esperar los 15.</li>
+      <li>Cerrar las ventanas del intento anterior y empezar de nuevo (<a href="#p5">P5</a>).</li>
+    </ol>
+    <ul class="plain">
+      <li><b>La línea de crédito del proveedor no se borra así:</b> hay que pedírselo al proveedor (<a href="#b4">B4</a>).</li>
+      <li><b>Prohibido:</b> desinstalar la app para sacar al proveedor, o eliminar la cuenta del portafolio sin haberlo desconectado antes. Provoca bloqueos y obliga al reset.</li>
+      <li><b>Eliminar socios desde el portafolio casi nunca sirve:</b> no garantiza que se desvincule de la cuenta de WhatsApp. Lo que hay que eliminar es la conexión del socio con el número, desde la app.</li>
+      <li><b>Eliminar la cuenta de WhatsApp del portafolio</b> sí se puede en casos puntuales (<a href="#b2">B2</a>, <a href="#b8">B8</a>), siempre que el teléfono no muestre ningún socio. No es instantáneo: reintenta a los 5, 15, 30 minutos y a la hora. Con historial de bloqueos, advierte que puede generar una alerta.</li>
+    </ul>
+  </div></details>
+
+  <details id="p3"><summary>P3 · Ver a qué socio está conectado el número <span class="fid">WA-P03</span></summary><div class="inner">
+    <ul class="plain">
+      <li>El portafolio (Configuración › Socios) <b>no es confiable</b>: varias veces no mostró nada, o no mostró a AgendaPro minutos después de conectar.</li>
+      <li><b>El teléfono es mejor señal:</b> Ajustes › Cuenta › Plataforma para empresas. Otro proveedor: desconectarlo (<a href="#p2">P2</a>). Nadie: no hay conexión real (<a href="#d4">D4</a>). AgendaPro: necesario, pero no suficiente (<a href="#d1">D1</a>).</li>
+      <li><b>La prueba final es un mensaje real</b> que llega a Chats y una respuesta que llega al teléfono.</li>
+    </ul>
+  </div></details>
+
+  <details id="p4"><summary>P4 · Dónde cargar el método de pago <span class="fid">WA-P04</span></summary><div class="inner">
+    <ol class="order">
+      <li>Meta Business (business.facebook.com) › el portafolio correcto.</li>
+      <li>Configuración › <b>Cuentas de mensajes</b> (antes «Cuentas de WhatsApp»).</li>
+      <li>La cuenta del número › Métodos de pago › <b>Agregar método de pago</b> para la cuenta de WhatsApp.</li>
+    </ol>
+    <ul class="plain">
+      <li>El pago de la cuenta publicitaria no sirve para WhatsApp (<a href="#c3">C3</a>).</li>
+      <li>La moneda queda fija con el primer pago (<a href="#c2">C2</a>), salvo que venga fijada por una línea de crédito anterior.</li>
+      <li>Cada cuenta de WhatsApp necesita su propia tarjeta. Meta rechaza prepago, virtuales o de otro país.</li>
+      <li>Si aparece una línea de crédito de otro proveedor y no deja agregar pago, el número sigue tomado (<a href="#b4">B4</a>).</li>
+    </ul>
+  </div></details>
+
+  <details id="p5"><summary>P5 · Reintento limpio de la conexión <span class="fid">WA-P05</span></summary><div class="inner">
+    <ol class="order">
+      <li>Cerrar todas las ventanas y pestañas del intento anterior: Meta «recuerda» el intento y el mensaje rojo puede repetirse aunque ya esté corregido.</li>
+      <li>Abrir de nuevo el link (uno nuevo si venció) y entrar con el Facebook del dueño.</li>
+      <li>Elegir el portafolio que ya tiene el número.</li>
+      <li>Ingresar el número. Si sale un mensaje rojo, <a href="#buscar">buscarlo</a>.</li>
+      <li>QR con la app abierta y con internet. Si da error, Atrás y Siguiente.</li>
+      <li>Aceptar compartir el historial.</li>
+      <li>No cargar el pago: tocar <b>Finalizar</b>.</li>
+      <li>Confirmar el mensaje verde y que aparece AgendaPro en el teléfono (<a href="#p3">P3</a>).</li>
+    </ol>
+  </div></details>
+
+  <details id="p6"><summary>P6 · Regla de reintentos cuando se desconecta varias veces <span class="fid">WA-P06</span></summary><div class="inner">
+    <ol class="order">
+      <li><b>1.ª desconexión:</b> reconectar (<a href="#p5">P5</a>).</li>
+      <li><b>2.ª desconexión:</b> no reconectar enseguida. Esperar 8 a 12 horas.</li>
+      <li><b>3.er intento</b> después de esa espera. En los dos casos reales quedó estable.</li>
+      <li>Si falla después de la espera: escalar (<a href="#p8">P8</a>).</li>
+    </ol>
+    <p>Límite de Meta: más de 10 registros en 72 horas bloquean el número 72 horas (133016). Esperar: reintentar lo alarga.</p>
+    <p class="meta"><span class="tag">Por confirmar</span>La guía de desconexión del repositorio dice «un intento por vez, máximo 2 y escalar». Falta confirmar con Dani cuál manda.</p>
+  </div></details>
+
+  <details id="p7"><summary>P7 · Verificación del negocio <span class="fid">CMP-P01</span></summary><div class="inner">
+    <p>Recomendada, no obligatoria. Los dos caminos, el video y el estado engañoso «Error en la actualización» están en <a href="#verificacion">3. Conectar › Verificación del negocio</a>.</p>
+  </div></details>
+
+  <details id="p8"><summary>P8 · Escalar a una persona del equipo o ticket prioritario con Meta <span class="fid">CMP-P02</span></summary><div class="inner">
+    <p>AgendaPro es proveedor tecnológico oficial de Meta (Tech Provider): puede abrir tickets de soporte prioritario que el comercio no puede abrir solo.</p>
+    <h4>Qué pedirle al comercio antes</h4>
+    <ul class="plain">
+      <li>Capturas del mensaje exacto: el rojo de la ventana, o el del Administrador de WhatsApp con el motivo y la duración del bloqueo.</li>
+      <li>Número, nombre del portafolio, correo del Facebook usado y hora del intento.</li>
+      <li>Qué intentó y cuántas veces.</li>
+    </ul>
+    <blockquote>«Toca esperar. Vamos a levantar un ticket prioritario con Meta. Mientras tanto no toques nada: no desconectes, no muevas el portafolio, no elimines el número ni reintentes.»</blockquote>
+    <h4>Canales</h4>
+    <ul class="plain">
+      <li><b>Business Support Home:</b> casos abiertos, estado de cada portafolio y «Solicitar revisión».</li>
+      <li><b>Chat de soporte de Meta</b> (Direct Support): puede pasar el caso a correo con el equipo técnico.</li>
+      <li><b>Correo de apelación</b> al soporte de WhatsApp. Asunto: «Solicitud de revisión de cuenta restringida por error técnico de integración - [número] (WABA ID: [id])». Incluye datos de la cuenta, de quien escribe como Tech Provider, explicación y evidencia.</li>
+      <li><b>Ticket de WhatsApp</b> (formulario web): suele contestar un bot. Adjuntar una prueba de que el número es del comercio, como la factura del teléfono.</li>
+      <li><b>Ticket como Tech Provider</b>, que revirtió una restricción el mismo día: tema «WhatsApp Tech Provider: Account &amp; WABA», tipo «Appeal Business Ban Decision», texto corto y amable, actividad 100 % manual, sin afirmar la causa. En <a href="https://business.facebook.com/direct-support" target="_blank" rel="noopener">business.facebook.com/direct-support</a>. Solo el equipo de AgendaPro, con acceso de desarrollador de Meta: no se le indica al comercio.</li>
+    </ul>
+    <p>Cuando la falla es de Meta, déjalo siempre claro: es de Meta, no nuestra.</p>
+  </div></details>
+
+  <details id="p9"><summary>P9 · Número tomado por otro: qué probar y en qué orden <span class="fid">WA-P07</span></summary><div class="inner">
+    <ol class="order">
+      <li><b>Teléfono:</b> ¿hay un proveedor en Plataforma para empresas? Desconectarlo (<a href="#p2">P2</a>, <a href="#b4">B4</a>).</li>
+      <li><b>Página de Facebook ajena:</b> desconectar el número de la página de una agencia anterior. Código 2655082: Configuración › Cuentas › Páginas › Eliminar.</li>
+      <li><b>Portafolio del comercio:</b> si el teléfono no muestra socio, eliminar la cuenta de WhatsApp del portafolio, esperar y reconectar (<a href="#b8">B8</a>).</li>
+      <li><b>Portafolio de un tercero que responde rápido:</b> pedirle que lo libere (<a href="#a5">A5</a>).</li>
+      <li><b>Si no:</b> reset de 24 horas (<a href="#p1">P1</a>) y segunda reunión al día siguiente.</li>
+    </ol>
+    <p><b>Regla de tiempo:</b> si el tercero no responde en 1 o 2 días, directo al reset.</p>
+  </div></details>
+
+  <details id="p10"><summary>P10 · Checklist antes de la sesión de conexión <span class="fid">CMP-P03</span></summary><div class="inner">
+    <ul class="check">
+      <li>¿El número está en uso en otro CRM o con una agencia? Si hay un CRM en uso, reunión propia de conexión (<a href="#e1">E1</a>)</li>
+      <li>¿Quién es dueño del portafolio y de la página? Si es una agencia o un exempleado, pedir ya el acceso total (<a href="#a1">A1</a>, <a href="#a7">A7</a>)</li>
+      <li>¿Tiene correo y clave de su Facebook? ¿Le llega el código de dos pasos? (<a href="#a3">A3</a>, <a href="#a4">A4</a>)</li>
+      <li>¿Hubo un hackeo antes? Avisar que puede tomar días (<a href="#a8">A8</a>)</li>
+      <li>¿Sabe que Meta cobra por mensaje, con una tarjeta propia de la cuenta de WhatsApp? (<a href="#e4">E4</a>)</li>
+      <li>¿El teléfono estará en la sesión, con batería, la app abierta y cupo de dispositivos? (<a href="#b10">B10</a>)</li>
+      <li>Varias sucursales o números: un link por número; si uno no puede quedar sin atención, por tandas</li>
+    </ul>
+    <p><b>Al terminar:</b> verificar que llegan conversaciones (<a href="#p3">P3</a>); si no, link nuevo (<a href="#c1">C1</a>). Advertir que nadie abra WhatsApp normal ni borre Business (<a href="#d11">D11</a>), que abran la app seguido (<a href="#d3">D3</a>, <a href="#d7">D7</a>) y apagar las respuestas automáticas.</p>
+  </div></details>
+
+  <div class="pager"><a class="btn ghost" href="#fallas">Anterior: Mapa de fallas</a><a class="btn dark" href="#reservo">Siguiente: Cuentas Reservo</a></div>
+</section>
+
+<!-- CUENTAS RESERVO -->
+<section class="page" id="reservo">
+  <h2>Cuentas Reservo: qué cambia</h2>
+  <p class="lead">Las vistas de Prisma son las mismas. Lo que cambia es la agenda: el agente lee y escribe en Reservo.</p>
+  <div class="tbl"><table>
+    <tr><th>En Reservo</th><th>Cómo funciona</th></tr>
+    <tr><td>Un precio, servicio u horario mal</td><td>Se corrige en Reservo y se sincroniza cada ~5 min</td></tr>
+    <tr><td>Servicios que ve el agente</td><td>Solo los marcados «En reserva online» y con profesional asignado</td></tr>
+    <tr><td>Link de pago y abono</td><td>Hoy se deriva al equipo. No lo prometas. <span class="tag">Por confirmar</span>El 17-nov se dijo que, si Reservo lo permite, no hay problema</td></tr>
+    <tr><td>Pago online obligatorio</td><td>Si no se paga en 15 min, Reservo borra la cita. Decide con el comercio qué hace el agente</td></tr>
+    <tr><td>Gift cards</td><td>No: hoy el agente no reconoce los códigos vendidos en Reservo. Está pedido. Si es clave para el comercio, avisa antes de encender</td></tr>
+    <tr><td>Alta de la cuenta</td><td>Técnica: clave del panel de Reservo y token de la API del centro</td></tr>
+    <tr><td>Cadena con centros que no comparten pacientes</td><td>Funciona</td></tr>
+    <tr><td>Cadena con centros que sí comparten pacientes</td><td>Todavía no. Si en la misma cadena hay centros que comparten y otros que no, se crea otro company ID para el grupo que comparte</td></tr>
+    <tr><td>Dos cuentas independientes con un mismo número</td><td>No se puede así. Escala antes de prometer nada</td></tr>
+  </table></div>
+  <p>Con el agente en pausa, el paciente puede confirmar con los botones de la plantilla, pero un «confirmo» escrito no se registra.</p>
+  <div class="callout"><p><b>Cómo se habla con clientes Reservo</b> (reglas del 18-nov): siempre de Reservo y de Prisma, su agente de IA nativo. Nunca nombres otra marca, en mensajes, guías ni reuniones. Las reuniones con el comercio las agenda siempre alguien de Reservo.</p></div>
+
+  <div class="pager"><a class="btn ghost" href="#procedimientos">Anterior: Número tomado y procedimientos</a><a class="btn dark" href="#no-es-error">Siguiente: Parece error y no lo es</a></div>
+</section>
+
+<!-- PARECE ERROR Y NO LO ES -->
+<section class="page" id="no-es-error">
+  <h2>Lo que parece error y no lo es</h2>
+  <div class="tbl"><table>
+    <tr><th>El comercio dice</th><th>Qué pasa</th><th>Qué hacer</th></tr>
+    <tr><td>«No me reconoce»</td><td>Prueba desde su propio número y el agente lo trata como profesional</td><td>Probar desde otro número o en el simulador</td></tr>
+    <tr><td>«La IA me pisa los chats»</td><td>Cuando alguien del equipo escribe, la IA se apaga y vuelve después de 10 min de silencio</td><td>Explicárselo. El tiempo se ajusta por comercio (escalar)</td></tr>
+    <tr><td>«No terminó el chat»</td><td>Escaló</td><td>Revisar «Requiere atención» y quién tenía que retomarlo</td></tr>
+    <tr><td>«Me vuelve a preguntar todo»</td><td>Lo de hace más de 18 h le llega resumido</td><td>Lo que tenga que recordar va en las notas del paciente</td></tr>
+    <tr><td>«No ofrece todas las horas»</td><td>Capacidad compartida, o el servicio no está «En reserva online»</td><td>Comparar con el sitio de reservas</td></tr>
+    <tr><td>«Respondió con el agente apagado»</td><td>Fueron las automatizaciones</td><td>Explicar la diferencia entre agente y automatizaciones</td></tr>
+    <tr><td>«Cambié el precio y sigue el anterior»</td><td>La agenda sincroniza cada ~5 min, o lo cambió en el agente</td><td>Corregir en la agenda y esperar</td></tr>
+    <tr><td>«Se cerró mi WhatsApp Web»</td><td>Al conectar se cierran las sesiones de WhatsApp Web</td><td>Volver a vincularlo</td></tr>
+    <tr><td>«Conectado, pero no llega nada a Chats»</td><td><b>Esto sí es un problema</b></td><td>Escalar con el número y la hora (<a href="#d4">D4</a>)</td></tr>
+    <tr><td>«Mis pacientes dicen que nadie les responde»</td><td><b>Esto sí es un problema:</b> las respuestas no salen, casi siempre por el pago</td><td>Escalar ese mismo día (<a href="#c3">C3</a>)</td></tr>
+  </table></div>
+
+  <div class="pager"><a class="btn ghost" href="#reservo">Anterior: Cuentas Reservo</a><a class="btn dark" href="#mensajes">Siguiente: Mensajes listos</a></div>
+</section>
+
+<!-- MENSAJES LISTOS -->
+<section class="page" id="mensajes">
+  <h2>Mensajes listos</h2>
+  <p class="lead">Antes de mandar cualquier mensaje a un cliente Reservo, revisa que hable solo de Reservo y de Prisma.</p>
+
+  <details>
+    <summary>Primer contacto: pedir el respaldo</summary>
+    <div class="inner"><div class="codewrap"><pre>Hola [nombre], soy [tu nombre], del equipo de Reservo. Voy a acompañarte a dejar funcionando tu agente de IA. Lo primero es rescatar lo que tu asistente actual ya aprendió, para no partir de cero. ¿Me puedes compartir un usuario con acceso a «Asistentes»? Si prefieres, lo vemos juntos en 30 minutos. Con eso agendamos la sesión de conexión. ¿Te acomoda el [día] a las [hora]?</pre><button class="copy">Copiar</button></div></div>
+  </details>
+  <details>
+    <summary>Texto para que el comercio le mande al proveedor anterior</summary>
+    <div class="inner"><div class="codewrap"><pre>Hola, equipo de [proveedor]. Vamos a pasar nuestro número de WhatsApp [número] a otra plataforma que también trabaja con la API de WhatsApp, así que conservamos el número. Para coordinarlo necesitamos:
+1) que desactiven la verificación en dos pasos (PIN) del número o nos la compartan;
+2) que nos confirmen en qué portafolio de Meta está la cuenta de WhatsApp y, si está en el de ustedes, la transfieran al nuestro;
+3) que nos confirmen de quién es la línea de crédito que hoy paga los mensajes y, si es de ustedes, la retiren el mismo día en que entra la nueva, y que nos avisen si queda algún saldo pendiente;
+4) que no den de baja el número, solo lo liberen, para no perder el nombre aprobado.
+Nos acomoda hacer el corte el [martes/miércoles] [fecha] temprano. ¿Les funciona?</pre><button class="copy">Copiar</button></div></div>
+  </details>
+  <details>
+    <summary>El día antes de la conexión</summary>
+    <div class="inner"><div class="codewrap"><pre>Hola [nombre], mañana a las [hora] conectamos tu WhatsApp. Para que sea rápido, ten a mano:
+1) el celular con el chip del número, con WhatsApp Business actualizado;
+2) tu Facebook personal, el que administra el portafolio de Meta del negocio;
+3) un computador para compartir pantalla;
+4) la tarjeta de crédito del negocio.
+Nos vemos en [link].</pre><button class="copy">Copiar</button></div></div>
+  </details>
+  <details>
+    <summary>Número tomado: mandar la guía de desbloqueo</summary>
+    <div class="inner"><div class="codewrap"><pre>Hola [nombre], para conectar tu número primero hay que liberarlo. Te mando una guía de 4 pasos. Hazla desde el celular que tiene el chip y respalda tus chats en cada paso, así no pierdes nada. Entre el paso 2 y el 3 hay que esperar 24 horas. Cuando llegues al paso 4, me avisas y lo terminamos juntos.</pre><button class="copy">Copiar</button></div><p>Link de la guía: <a href="desbloqueo-whatsapp.html" target="_blank" rel="noopener">Desbloqueo de WhatsApp</a>.</p></div>
+  </details>
+  <details>
+    <summary>Para presentarle a Sebastián</summary>
+    <div class="inner"><div class="codewrap"><pre>¡Hola! Para cualquier duda o cambio en tu agente, escríbele a Sebastián por WhatsApp al +56 9 6203 0294: https://wa.me/56962030294. Él te ayuda con todo lo de Prisma. Guárdalo en tus contactos para tenerlo a mano.</pre><button class="copy">Copiar</button></div></div>
+  </details>
+  <p class="meta">Los demás mensajes (resumen del día, falta la tarjeta, respuesta a un reporte y graduación) están en el kit de onboarding de Prisma, en <code>docs/12-mensajes-listos.md</code>.</p>
+
+  <div class="pager"><a class="btn ghost" href="#no-es-error">Anterior: Parece error y no lo es</a><a class="btn dark" href="#preguntas">Siguiente: Preguntas del comercio</a></div>
+</section>
+
+<!-- PREGUNTAS DEL COMERCIO -->
+<section class="page qa" id="preguntas">
+  <h2>Preguntas del comercio</h2>
+  <p class="lead">Qué responder cuando preguntan.</p>
+  <details><summary>¿Uso mi mismo número?</summary><div class="inner"><p>Sí, y sigues usando WhatsApp Business en el teléfono.</p></div></details>
+  <details><summary>¿Puedo tener los dos proveedores?</summary><div class="inner"><p>No: Meta permite uno por número. Desde que conectamos, el anterior deja de responder (<a href="#e1">E1</a>).</p></div></details>
+  <details><summary>¿Me conecto, pruebo y, si no me gusta, vuelvo?</summary><div class="inner"><p>Se puede, pero no conviene: conectar y desconectar seguido puede bloquear el número unas 24 horas. Antes de conectar, asegúrate de que dejas el otro.</p></div></details>
+  <details><summary>¿Qué pasa con mi historial?</summary><div class="inner"><p>Si estaba por API, no viaja: lo respaldamos antes. El número, el nombre y las plantillas se conservan. Si está en la app, se comparten hasta 6 meses de chats, una sola vez (<a href="#e2">E2</a>).</p></div></details>
+  <details><summary>¿Pierdo lo que configuré?</summary><div class="inner"><p>No. Sacamos las instrucciones, las reglas y las conversaciones antes del corte.</p></div></details>
+  <details><summary>¿Cuándo doy de baja al otro proveedor?</summary><div class="inner"><p>Cuando el agente nuevo ya responda bien. No antes.</p></div></details>
+  <details><summary>¿Reemplaza a mi recepcionista?</summary><div class="inner"><p>No. Cubre noches, fines de semana y horas punta. La recepción lo supervisa desde Chats.</p></div></details>
+  <details><summary>¿Cuándo se prende?</summary><div class="inner"><p>Cuando responde bien en el simulador y ustedes lo aprueban.</p></div></details>
+  <details><summary>¿Por qué una tarjeta? ¿Ustedes me cobran?</summary><div class="inner"><p>Es de Meta: cobra los mensajes que manda el negocio. Sin pago no salen recordatorios. Si su plan cubre una parte, está en el capítulo 7 de la KB (<a href="#e4">E4</a>).</p></div></details>
+  <details><summary>¿Cuánto cuesta el agente?</summary><div class="inner"><p>No se responde en el onboarding. Se agenda con el KAM.</p></div></details>
+  <details><summary>¿Manda link de pago?</summary><div class="inner"><p>Hoy no: esos casos los deriva al equipo.</p></div></details>
+  <details><summary>¿Reconoce mis gift cards?</summary><div class="inner"><p>Hoy no. Está pedido.</p></div></details>
+  <details><summary>¿La agencia puede meter su bot?</summary><div class="inner"><p>No: un proveedor por número. Con dos bots en Instagram responden los dos y Meta puede bloquear por spam.</p></div></details>
+  <details><summary>Meta me bloqueó el número, ¿qué hago?</summary><div class="inner"><p>No toques nada: no desconectes, no muevas el portafolio, no elimines el número ni vuelvas a verificar. Levantamos un ticket prioritario con Meta y te avisamos (<a href="#d8">D8</a>).</p></div></details>
+  <details><summary>¿A quién le escribo si falla?</summary><div class="inner"><p>A Sebastián, +56 9 6203 0294.</p></div></details>
+
+  <div class="pager"><a class="btn ghost" href="#mensajes">Anterior: Mensajes listos</a><a class="btn dark" href="#escalar">Siguiente: Cómo escalar</a></div>
+</section>
+
+<!-- CÓMO ESCALAR -->
+<section class="page" id="escalar">
+  <h2>Cómo escalar</h2>
+  <p class="lead">Ante un error de Meta, no reintentes a ciegas. Junta esto y escala.</p>
+
+  <h3>Qué mandar</h3>
+  <div class="codewrap"><pre>Company ID y nombre de la cuenta:
+Número que se está conectando:
+En cuál de los 8 pasos falló y hora exacta:
+Captura del error, con el código si lo hay:
+Cuántas veces se intentó:
+Si viene de otro proveedor, ¿confirmó la liberación?:</pre><button class="copy">Copiar</button></div>
+
+  <h3>A quién</h3>
+  <div class="tbl"><table>
+    <tr><th>Tema</th><th>A quién</th></tr>
+    <tr><td>Error de Meta que no está en el mapa, Chats vacío, respuestas que no le llegan al paciente, bloqueos</td><td>Onboarding Health. Daniel Guaycha es quien más sabe de Meta</td></tr>
+    <tr><td>Sacar la configuración del proveedor anterior, ajustes del agente, activar funcionalidades, alta técnica en Reservo</td><td>Equipo Prisma (Health)</td></tr>
+    <tr><td>Precios, planes y bolsas de mensajes; comercio que no acepta el cobro de Meta</td><td>KAM o ventas IA</td></tr>
+    <tr><td>Modo «Integrar número» que no envía ni recibe (133010)</td><td>Equipo de Channels</td></tr>
+    <tr><td>Dudas del proceso</td><td>Javiera Castro</td></tr>
+  </table></div>
+
+  <h3>Dónde</h3>
+  <div class="tbl"><table>
+    <tr><th>Canal de Slack</th><th>Para qué</th></tr>
+    <tr><td>#meta-prisma</td><td>Dudas del equipo de onboarding sobre Prisma y las conexiones</td></tr>
+    <tr><td>#escalamientos-conexion-whatsapp-prisma</td><td>Avisos automáticos cuando un comercio entra al asistente de conexión o pide ayuda de una persona</td></tr>
+  </table></div>
+
+  <h3>Cuándo lo resuelves tú y cuándo escalas</h3>
+  <div class="tbl"><table>
+    <tr><th>Situación</th><th>Lo resuelves tú</th><th>Escalar al equipo</th><th>Ticket a Meta</th></tr>
+    <tr><td>Listas, QR, otro proveedor, portafolio equivocado, respuestas automáticas</td><td>Sí</td><td>Si se repite después de las esperas</td><td>—</td></tr>
+    <tr><td>Activo en un portafolio ajeno, acceso básico o clave perdida</td><td>Sí: preguntas, solicitud al dueño, reset</td><td>Si el dueño no acepta o el reset no libera</td><td>Si el dueño no acepta</td></tr>
+    <tr><td>Portafolio marcado por cuentas de publicidad (3441056)</td><td>Sí, con un portafolio nuevo</td><td>Si no quieren portafolio nuevo</td><td>Sí</td></tr>
+    <tr><td>No llega el SMS de Facebook</td><td>Esperar unas horas</td><td>Si sigue</td><td>Si Meta no lo envía</td></tr>
+    <tr><td>Cuenta hackeada o mensaje de seguridad</td><td>—</td><td><b>Siempre</b></td><td>Probable</td></tr>
+    <tr><td>Se desconecta solo varias veces</td><td>Regla de reintentos (<a href="#p6">P6</a>)</td><td>Si sigue después de la espera</td><td>Si sigue</td></tr>
+    <tr><td>Respuestas que no le llegan al paciente</td><td>Revisar el pago</td><td><b>Ese mismo día</b></td><td>—</td></tr>
+    <tr><td>Bloqueo o restricción después de conectar</td><td>Explicar y pedir capturas</td><td><b>Siempre</b></td><td><b>Sí</b></td></tr>
+    <tr><td>Ciclo de bloqueo de 24 h, o salud o sexualidad con bloqueo</td><td>—</td><td><b>Desde el primer bloqueo</b></td><td><b>Sí</b></td></tr>
+    <tr><td>Tarjeta rechazada en todos los intentos</td><td>Otra tarjeta u otro horario</td><td>Sí</td><td><b>Sí</b></td></tr>
+    <tr><td>Facebook restringido para administrar activos (2655145)</td><td>Sí: conecta otra persona</td><td>Si nadie más puede</td><td>Si nadie más puede</td></tr>
+    <tr><td>«Número máximo de socios» sin socios visibles</td><td>Sí: limpiar socios o reset</td><td>Si el reset no libera</td><td>—</td></tr>
+    <tr><td>«Integrar número»: «Error al conectar» por el PIN (133005)</td><td>Sí: desactivar los dos pasos</td><td>Si falla con los dos pasos desactivados</td><td>—</td></tr>
+    <tr><td>«Integrar número»: no envía ni recibe (133010)</td><td>—</td><td><b>Siempre</b> (Channels)</td><td>—</td></tr>
+    <tr><td>No acepta que Meta cobre por mensaje</td><td>Explicar (<a href="#e4">E4</a>)</td><td>Al comercial</td><td>—</td></tr>
+    <tr><td>Quiere dos CRM a la vez</td><td>Explicar (<a href="#e1">E1</a>)</td><td>Si insiste</td><td>—</td></tr>
+  </table></div>
+  <div class="callout blue"><p><b>Si nada funciona en la reunión,</b> el comercio puede agregar a una persona del equipo Prisma a su portafolio (Configuración del negocio › Personas) para que lo revise ingeniería. Tranquilízalo: la sesión no se pierde, porque mientras tanto se avanza con el simulador. Para tickets a Meta, ver <a href="#p8">P8</a>.</p></div>
+
+  <div class="pager"><a class="btn ghost" href="#preguntas">Anterior: Preguntas del comercio</a><a class="btn dark" href="#recursos">Siguiente: Reuniones y herramientas</a></div>
+</section>
+
+<!-- REUNIONES Y HERRAMIENTAS -->
+<section class="page" id="recursos">
+  <h2>Reuniones y herramientas</h2>
+
+  <h3>Herramientas</h3>
+  <div class="tbl"><table>
+    <tr><th>Qué</th><th>Dónde</th></tr>
+    <tr><td>Guía de desbloqueo de WhatsApp (para el comercio)</td><td><a href="desbloqueo-whatsapp.html" target="_blank" rel="noopener">Abrir</a></td></tr>
+    <tr><td>Guía de cobro de WhatsApp (para el comercio)</td><td><a href="https://claude.ai/artifact/WMFxtJqg6geam5vzkQCgxn" target="_blank" rel="noopener">Abrir</a></td></tr>
+    <tr><td>Guía Onboarding Prisma, con los 8 videos (para el equipo)</td><td><a href="https://claude.ai/artifact/Gpevmxd4Hzy8aDSqMMs23N#inicio" target="_blank" rel="noopener">Abrir</a></td></tr>
+    <tr><td>Simulador de conexión con Meta (para practicar)</td><td><a href="simulador-conexion-meta.html" target="_blank" rel="noopener">Abrir</a></td></tr>
+    <tr><td>Kit de onboarding de Prisma (Cursor): los 13 documentos y la demo por rubro</td><td>Lo mandó Javiera Castro por Slack el 16-nov (<code>prisma-onboarding-cursor.zip</code>). Se abre en Cursor con File › Open Folder</td></tr>
+    <tr><td>Presentación de Prisma vista por vista</td><td><a href="https://claude.ai/artifact/XZWNrW9WaH6kgZsucxYpQ9" target="_blank" rel="noopener">Abrir</a>. Si no abre, pídesela a Javiera Castro</td></tr>
+    <tr><td>Back office de Prisma</td><td><a href="https://hnd-bo.agendaprops.com/bo" target="_blank" rel="noopener">hnd-bo.agendaprops.com/bo</a></td></tr>
+    <tr><td>Tablero de seguimiento de onboarding</td><td><a href="https://hnd-bo.agendaprops.com/bo/onboarding" target="_blank" rel="noopener">hnd-bo.agendaprops.com/bo/onboarding</a></td></tr>
+    <tr><td>Fichas de cada falla, con capturas</td><td><a href="https://github.com/agendapro/hnd-meta-cases" target="_blank" rel="noopener">agendapro/hnd-meta-cases</a> (índice en INDEX.md)</td></tr>
+    <tr><td>Cuenta para probar Prisma</td><td>Company 367953. Se personifica para probar el agente, el simulador y las vistas</td></tr>
+    <tr><td>Cuenta de Sebastián</td><td>Company 571846. Se personifica para ver su chat y el CRM donde Health lleva el estado de los comercios</td></tr>
+    <tr><td>Canal de soporte de los comercios</td><td>Sebastián, +56 9 6203 0294</td></tr>
+  </table></div>
+
+  <h3>Reuniones para ver</h3>
+  <p>Grabaciones en diio. Si alguna no abre, pide acceso a quien administra diio.</p>
+  <details open>
+    <summary>El proceso: míralas primero</summary>
+    <div class="inner"><ol class="order">
+      <li><a href="https://agendapro.diio.com/meetings/eb74e61a-de04-11f1-bd89-0affde61596f" target="_blank" rel="noopener">Capacitación Health (Prisma), 16-nov</a>: el proceso completo, la conexión y cómo se desconecta el socio. Minutos 02:49-16:27 y 45:42-48:00.</li>
+      <li><a href="https://agendapro.diio.com/meetings/5636661e-de9f-11f1-bcc1-0affde61596f" target="_blank" rel="noopener">Demo Prisma, 13-nov</a>: preguntas para conocer la cuenta, el número y Meta. Minutos 41:35-50:23.</li>
+      <li><a href="https://agendapro.diio.com/meetings/bc18b808-bdc8-11f1-8c18-06fffbd49021" target="_blank" rel="noopener">Capacitación Agentes AI Health, 5-oct</a>: recorrido por el producto. Minutos 02:22-16:38.</li>
+    </ol></div>
+  </details>
+  <details>
+    <summary>Cambios desde otro proveedor</summary>
+    <div class="inner"><ol class="order">
+      <li><a href="https://agendapro.diio.com/meetings/631ac16a-a662-11f1-a981-06ce1f48b275" target="_blank" rel="noopener">384701 (ManyChat), 2-sep</a>: un cambio que salió bien, con WhatsApp, Instagram, Messenger y pago.</li>
+      <li><a href="https://agendapro.diio.com/meetings/32f8911a-ad5b-11f1-b997-06ce1f48b275" target="_blank" rel="noopener">12669 (ManyChat y línea de crédito), 11-sep</a>: la línea de crédito anterior bloquea y se acuerda un reset.</li>
+      <li><a href="https://agendapro.diio.com/meetings/1b2de316-d23e-11f1-8346-06fffbd49021" target="_blank" rel="noopener">328044 (otra plataforma), 28-oct</a> y <a href="https://agendapro.diio.com/meetings/b0c9d44c-d6c7-11f1-84c1-06fffbd49021" target="_blank" rel="noopener">2-nov</a>: socio que no aparece y «en proceso de cancelación».</li>
+      <li><a href="https://agendapro.diio.com/meetings/a6655bcc-d558-11f1-9dcc-06fffbd49021" target="_blank" rel="noopener">182332 (Wati), 3-nov</a>: número tomado aunque ya salió de la otra plataforma; reset.</li>
+      <li><a href="https://agendapro.diio.com/meetings/ef3846a8-d895-11f1-99a5-06fffbd49021" target="_blank" rel="noopener">385823, 6-nov</a>: «ya cuentas con un socio» con la pestaña Socios vacía.</li>
+      <li><a href="https://agendapro.diio.com/meetings/36364338-d1a3-11f1-b06a-06fffbd49021" target="_blank" rel="noopener">597184 (IA de Meta), 27-oct</a>: cómo desconectar Meta Business Agent. Minutos 30:44-40:50.</li>
+      <li><a href="https://agendapro.diio.com/meetings/eb48154c-c282-11f1-88c9-06fffbd49021" target="_blank" rel="noopener">18658, 8-oct</a>: portafolio nuevo como salida. Minutos 63:31-76:06.</li>
+      <li><a href="https://agendapro.diio.com/meetings/e475b0ba-d15c-11f1-b858-06fffbd49021" target="_blank" rel="noopener">Wattsync, 26-oct</a>: «no cumple con los requisitos» y paso a WhatsApp normal.</li>
+      <li><a href="https://agendapro.diio.com/meetings/8fa34254-7a46-11f1-97a4-06ce1f48b275" target="_blank" rel="noopener">151076 (ManyChat), 9-jul</a>: «cuenta restringida».</li>
+      <li><a href="https://agendapro.diio.com/meetings/3dfadab2-a0c4-11f1-b2ad-06ce1f48b275" target="_blank" rel="noopener">158427, 26-ago</a>: tres líneas y el proveedor anterior.</li>
+    </ol></div>
+  </details>
+  <details>
+    <summary>Fallas de Meta recientes, sin proveedor anterior</summary>
+    <div class="inner"><ol class="order">
+      <li><a href="https://agendapro.diio.com/meetings/c810603c-deae-11f1-9aca-0affde61596f" target="_blank" rel="noopener">604740, 16-nov</a>: «ya está registrado» y Plataforma para empresas. Minutos 23:20-24:12.</li>
+      <li><a href="https://agendapro.diio.com/meetings/9a949078-dc43-11f1-bfa7-06fffbd49021" target="_blank" rel="noopener">Conexión del 10-nov</a>: la conexión parece hecha y no lo está; se resolvió al tercer intento.</li>
+      <li><a href="https://agendapro.diio.com/meetings/be634daa-dd1a-11f1-9955-06fffbd49021" target="_blank" rel="noopener">68438, 10-nov</a>: listas automáticas.</li>
+      <li><a href="https://agendapro.diio.com/meetings/2b19377a-de0b-11f1-a3d7-0affde61596f" target="_blank" rel="noopener">164578, 12-nov</a>: «cuenta restringida» después de un reset.</li>
+      <li><a href="https://agendapro.diio.com/meetings/ce7589dc-c0f6-11f1-8230-06fffbd49021" target="_blank" rel="noopener">15739, método de pago, 5-oct</a>: tarjeta y dirección del negocio. Minutos 06:34-14:40.</li>
+    </ol></div>
+  </details>
+
+  <div class="pager"><a class="btn ghost" href="#escalar">Anterior: Cómo escalar</a><a class="btn dark" href="#pendientes">Siguiente: Por confirmar</a></div>
+</section>
+
+<!-- POR CONFIRMAR -->
+<section class="page" id="pendientes">
+  <h2>Por confirmar</h2>
+  <p class="lead">Lo que todavía no está resuelto. Hasta que se confirme, sigue lo que dice esta guía y pregunta en #meta-prisma.</p>
+  <h3>Proceso y Prisma</h3>
+  <ul class="check">
+    <li><b>Kapso o tarjeta</b> cuando el comercio tenía línea de crédito con el proveedor anterior. La capacitación dice Kapso y el kit dice cargar la tarjeta del comercio. Confirmar con Javiera Castro</li>
+    <li><b>Quién genera y manda el link de conexión:</b> hoy onboarding Health; puede pasar a onboarding Chile según cómo avance el aprendizaje</li>
+    <li><b>Cómo volver a Mi Agente</b> cuando la cuenta ya está conectada. Preguntado en #meta-prisma el 19-nov, sin respuesta</li>
+    <li><b>En qué momento se le presenta Sebastián al comercio.</b> Preguntado el 19-nov, sin respuesta</li>
+    <li><b>Cómo se usan el CRM y la ticketera de Sebastián</b></li>
+    <li><b>Link de pago en cuentas Reservo:</b> hoy se deriva, pero el 17-nov se dijo que sí se puede si Reservo lo permite</li>
+    <li><b>Cadenas que comparten pacientes:</b> se anunciaron «en unos días» el 16-nov</li>
+    <li><b>Qué parte del costo de Meta cubre el plan:</b> las cifras de las reuniones no coinciden. Rige el capítulo 7 de la KB</li>
+    <li><b>Qué socio aparece en Plataforma para empresas</b> cuando el cobro lo gestiona Kapso: el Mapa de fallas dice AgendaPro y la guía de migración cuenta un caso en que aparecía Kapso</li>
+  </ul>
+  <h3>Mapa de fallas</h3>
+  <ul class="check">
+    <li><b>Socio invisible:</b> no hay un procedimiento oficial. Se escala con capturas</li>
+    <li><b>Con Dani:</b> regla de reintentos (<a href="#p6">P6</a>) y si sirven las guías del bloqueo de 24 horas (<a href="#d9">D9</a>)</li>
+    <li><b>Con Vale:</b> diferencias de escalamiento con el repositorio en historial (<a href="#d7">D7</a>), cuentas publicitarias (<a href="#b6">B6</a>) y acceso básico (<a href="#a1">A1</a>, <a href="#a7">A7</a>). Hoy manda Vale</li>
+    <li><b>Con Vale:</b> las observaciones contra la documentación de Meta (<a href="#a4">A4</a>, <a href="#a5">A5</a>, <a href="#b3">B3</a>, <a href="#d2">D2</a>, <a href="#d11">D11</a>)</li>
+    <li><b>Textos exactos pendientes:</b> «número máximo de socios» (<a href="#b8">B8</a>), Meta Verified (<a href="#b10">B10</a>), número que salió de Business (<a href="#d11">D11</a>), tarjeta rechazada (<a href="#c4">C4</a>)</li>
+    <li><b>El video de la conexión</b> está en el canal de YouTube de Rafael Cuevas. Pedir que quede en el canal oficial de AgendaPro</li>
+  </ul>
+
+  <div class="pager"><a class="btn ghost" href="#recursos">Anterior: Reuniones y herramientas</a><a class="btn dark" href="#inicio">Volver al inicio</a></div>
+</section>
+
+<footer>AgendaPro Health · 27 de noviembre de 2026 · Arma en un solo lugar «Migrar un comercio desde otro agente de IA a Prisma» (20-nov) y «Conectar WhatsApp, Facebook e Instagram + Mapa de fallas Meta» (24-nov), con el diseño de la Guía Onboarding Prisma de Valentina López. Fuentes: kit de onboarding de Prisma de Javiera Castro, Mapa de fallas Meta de Valentina López y repositorio agendapro/hnd-meta-cases.</footer>
+</main>
+
+</div>
+<script>
+(function(){
+  var pages=[].slice.call(document.querySelectorAll('section.page'));
+  var links=[].slice.call(document.querySelectorAll('#nav a'));
+
+  function route(){
+    var id=decodeURIComponent((location.hash||'#inicio').slice(1));
+    var el=document.getElementById(id);
+    var page=el&&(el.classList.contains('page')?el:el.closest('section.page'));
+    if(!page){page=document.getElementById('inicio');el=page;}
+    pages.forEach(function(p){p.classList.toggle('active',p===page)});
+    links.forEach(function(a){
+      var on=a.getAttribute('href')==='#'+page.id;
+      a.classList.toggle('active',on);
+      if(on&&window.innerWidth<=900) a.scrollIntoView({inline:'center',block:'nearest'});
+    });
+    if(el===page){window.scrollTo(0,0);return;}
+    var d=el;
+    while(d&&d!==page){if(d.tagName==='DETAILS') d.open=true; d=d.parentElement;}
+    el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
+    window.scrollTo(0,0);
+    setTimeout(function(){el.scrollIntoView({block:'start'})},60);
+  }
+  window.addEventListener('hashchange',route);
+  route();
+
+  document.querySelectorAll('.copy').forEach(function(b){
+    b.addEventListener('click',function(){
+      var t=b.parentNode.querySelector('pre').innerText;
+      navigator.clipboard.writeText(t).then(function(){b.textContent='Copiado';setTimeout(function(){b.textContent='Copiar'},1500)});
+    });
+  });
+
+  var q=document.getElementById('q'), rows=[].slice.call(document.querySelectorAll('#codes tr')).slice(1);
+  var out=document.getElementById('qfallas'), count=document.getElementById('qcount');
+  var items=[].slice.call(document.querySelectorAll('#fallas details[id], #procedimientos details[id]')).map(function(d){
+    return {id:d.id,title:d.querySelector('summary').textContent.trim(),text:norm(d.textContent)};
+  });
+  function norm(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[#«»"]/g,'')}
+  function search(){
+    var v=norm(q.value.trim());
+    var n=0;
+    rows.forEach(function(r){var ok=!v||norm(r.textContent).indexOf(v)>-1;r.style.display=ok?'':'none';if(ok)n++;});
+    if(!v){out.innerHTML='';count.textContent='';return;}
+    var hits=items.filter(function(i){return i.text.indexOf(v)>-1});
+    out.innerHTML=hits.length?'<h3>Fallas y procedimientos que lo mencionan</h3>'+hits.map(function(h){return '<a class="hit" href="#'+h.id+'">'+h.title+'</a>'}).join(''):'';
+    count.textContent=(n===1?'1 fila':n+' filas')+' de la tabla y '+(hits.length===1?'1 ficha':hits.length+' fichas')+' coinciden.'+(n||hits.length?'':' Si no está, saca captura y escala.');
+  }
+  q.addEventListener('input',search);
+})();
+</script>
+</body>
+</html>
