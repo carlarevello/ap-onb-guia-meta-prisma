@@ -194,6 +194,8 @@
 
   <div class="callout green"><p><b>Una cuenta está conectada cuando:</b> compartió su historial, llega un mensaje real a Chats, la respuesta le llega al teléfono del paciente y tiene método de pago.</p></div>
 
+  <div class="callout blue"><p><b>Actualizado al 4 de diciembre de 2026 · También en <code>/playbook</code>:</b> si tienes una duda puntual en vivo, usa <code>/playbook</code> en Cursor — ya responde con todo Prisma (<b>capítulo 66</b> de la KB), migración (capítulo 63) y fallas Meta (capítulo 64), y se actualiza a diario con <code>#health-bu</code>, <code>#hnd-devs</code> y <code>#fichas-pro</code>. Fuente maestra en Notion: <a href="https://app.notion.com/p/42bab34c233b8128a769cdf0fac1a81b" target="_blank" rel="noopener">Prisma: cómo funciona y cómo se pone en marcha</a>.</p></div>
+
   <h3>El recorrido tiene 6 fases. Entra a la que te toca</h3>
   <div class="cards">
     <a class="card" href="#conocer"><b>1. Conocer la cuenta</b><span>Preguntas y lo que debe tener listo</span><small>Antes de agendar</small></a>
@@ -236,7 +238,7 @@
         <tr><td>Equipo Prisma (Health)</td><td>Saca la configuración del proveedor anterior, arma el agente, activa las funcionalidades de cada cuenta y hace el alta técnica en Reservo.</td></tr>
         <tr><td>Sebastián</td><td>El soporte del comercio por WhatsApp (+56 9 6203 0294): un agente de IA con el equipo detrás. Karla Lucero da ahí el soporte a los clientes de AgendaPro con Prisma. Es la cuenta 571846: ahí Health recibe los WhatsApp y los escalamientos, lleva el estado de cada comercio en el CRM de Prisma y tiene una ticketera que llega directo al ingeniero de la cuenta. Onboarding puede personificarla.</td></tr>
       </table></div>
-      <p>Para enseñar a usar Prisma (Mi Agente, Simulador, Chats, CRM y automatizaciones, con los 8 videos) está la <a href="onboarding-prisma/index.html#inicio" target="_blank" rel="noopener">Guía Onboarding Prisma</a>. Esta guía cubre la conexión con Meta y la salida del proveedor anterior.</p>
+      <p>Para enseñar a usar Prisma (Mi Agente, Simulador, Conocimiento, Chats, Mi embudo autogestionable y automatizaciones, con los 8 videos y novedades al 4-dic) está la <a href="onboarding-prisma/index.html#inicio" target="_blank" rel="noopener">Guía Onboarding Prisma</a>, y la referencia unificada en Notion: <a href="https://app.notion.com/p/42bab34c233b8128a769cdf0fac1a81b" target="_blank" rel="noopener">Prisma: cómo funciona y cómo se pone en marcha</a> (capítulo 66 de <code>/playbook</code>). Esta guía cubre la conexión con Meta y la salida del proveedor anterior.</p>
     </div>
   </details>
   <details>
@@ -375,7 +377,7 @@
     <tr><th>Etapa</th><th>Cuándo</th><th>Qué pasa</th><th>Para avanzar necesitas</th></tr>
     <tr><td>Preparación</td><td>Antes del día 0</td><td>Ficha, respaldo del proveedor anterior, liberación del número y mensaje de preparación</td><td>La reunión «Conexión Meta» agendada</td></tr>
     <tr><td>Conectar</td><td>Día 0, sesión 1</td><td>WhatsApp conectado a Meta, con historial y pago</td><td>Conectado en Configuración › Canales, sin aviso de pago y con una respuesta de prueba que llegó al teléfono</td></tr>
-    <tr><td>Escucha activa</td><td>Semana 1</td><td>El agente escucha y no responde. Se arma lo que sabe y el comercio prueba el simulador</td><td>El comercio probó al menos 10 casos reales y aprobó cómo responde</td></tr>
+    <tr><td>Escucha activa</td><td>Semana 1</td><td>El agente escucha y no responde. Se arma lo que sabe y el comercio prueba el simulador</td><td>El comercio aprobó los casos definidos para su cuenta (base: 5 casos + casos reales)</td></tr>
     <tr><td>Activación</td><td>Semana 2, sesión 2</td><td>Prueba de punta a punta, se enciende el agente y se muestran Chats, CRM y automatizaciones</td><td>Agente atendiendo y las automatizaciones pedidas funcionando</td></tr>
     <tr><td>Cierre</td><td>Fin de la semana 2</td><td>Resultados con sus números y graduación</td><td>Pasa a soporte</td></tr>
   </table></div>
@@ -448,7 +450,8 @@
   <ul class="plain">
     <li>Se genera en <b>Configuración › Canales › Conectar</b> o en el <a href="https://hnd-bo.agendaprops.com/bo" target="_blank" rel="noopener">back office de Prisma</a> (Comercio › Nueva conexión › Company ID). Nunca lo armes a mano.</li>
     <li>Cambia cada vez que lo pides y vence. Si falla, genera uno nuevo. Un link por número.</li>
-    <li>Si la ficha dice que el comercio pagaba los mensajes con la <b>línea de crédito de su proveedor anterior</b>, marca «cobro gestionado por Kapso» en el back office antes de generar el link. Kapso solo financia en pesos chilenos o dólares.</li>
+    <li>En cuentas de AgendaPro (no Reservo) existe un <b>asistente guiado de voz/texto</b> dentro de Prisma que acompaña la conexión. Al conectar en Prisma, el número se desconecta solo de Cortex.</li>
+    <li>Si la ficha dice que el comercio pagaba los mensajes con la <b>línea de crédito de su proveedor anterior</b>, marca «cobro gestionado por Kapso» en el back office antes de generar el link. Kapso solo financia en pesos chilenos o dólares y es <b>irreversible</b> para esa cuenta de WhatsApp.</li>
     <li><span class="tag">Por confirmar</span>Quién genera y manda el link. Hoy lo hace onboarding Health, porque es quien conecta.</li>
   </ul>
 
@@ -529,9 +532,10 @@
   <h3>Antes de cortar la llamada, revisa que</h3>
   <ul class="check">
     <li>Compartió el historial (<a href="#paso4">paso 4</a>)</li>
+    <li>Invitó a <b><code>conexiones@agendapro.com</code></b> en business.facebook.com › Ajustes › Usuarios › <b>Personas</b> (no Socios), acceso total y cuenta de WhatsApp marcada, para que Health diagnostique sin agendar otra reunión</li>
     <li>Llegó un mensaje real a Chats y la respuesta le llegó al otro teléfono (<a href="#paso6">paso 6</a>)</li>
     <li>La tarjeta quedó en la cuenta de WhatsApp, con la moneda del país, o Kapso quedó cobrando (<a href="#paso7">paso 7</a>)</li>
-    <li>El mensaje de bienvenida y el de ausencia quedaron apagados (<a href="#paso8">paso 8</a>)</li>
+    <li>El mensaje de bienvenida y el de ausencia quedaron apagados (<a href="#paso8">paso 8</a>) — son la primera causa de «el agente no responde»</li>
     <li>Le pediste abrir WhatsApp Business seguido, sobre todo las primeras 24 horas: si lo deja unas dos semanas, Meta desconecta la coexistencia (<a href="#d3">D3</a>, <a href="#d7">D7</a>)</li>
     <li>Dijiste en voz alta que nadie abra WhatsApp normal con ese número ni borre Business. Si se cerró WhatsApp Web, que lo vuelva a vincular (<a href="#d11">D11</a>)</li>
     <li>Le recomendaste la verificación del negocio (abajo)</li>
@@ -539,7 +543,7 @@
 
   <h3>En la misma sesión 1</h3>
   <ul class="plain">
-    <li>Muestra el simulador y acuerden los 10 casos reales que va a probar.</li>
+    <li>Muestra el simulador y acuerden los casos que va a probar (base: 5 casos clave más casos reales del comercio; ahora acepta imágenes y PDF).</li>
     <li>Levanta las reglas del negocio con ejemplos concretos.</li>
     <li>Confirma <b>con nombre</b> quién retoma los chats que el agente escala. Escalar a un número que nadie atiende es el error más común.</li>
     <li>Acuerden el nombre del agente y si se presenta como IA.</li>
@@ -575,8 +579,8 @@
   <p class="lead">La tarjeta es de Meta, no de Prisma ni de Reservo. Meta cobra los mensajes que manda el negocio. Sin pago no salen recordatorios, confirmaciones, anuncios ni, en algunos casos, las respuestas del agente. Casi siempre se descubre tarde: por eso se resuelve en la sesión 1, sí o sí.</p>
 
   <h3>Si venía con línea de crédito del proveedor anterior</h3>
-  <p>Se usa Kapso (ver <a href="#conectar">El link de conexión</a>). Que esté marcado no basta: después de conectar, comprueba que la respuesta de prueba llegue al teléfono. Ya pasó que Kapso aparecía como socio y Meta seguía bloqueando el envío por el pago.</p>
-  <p><span class="tag">Por confirmar</span>La capacitación dice Kapso y el kit pide además retirar la línea de crédito anterior y cargar la tarjeta del comercio el mismo día. Confirma con Javiera Castro qué aplica en cada cuenta.</p>
+  <p>Se usa Kapso (ver <a href="#conectar">El link de conexión</a>). Solo funciona en USD o CLP y es <b>irreversible</b> para esa cuenta de WhatsApp. Que esté marcado no basta: después de conectar, comprueba que la respuesta de prueba llegue al teléfono. Ya pasó que Kapso aparecía como socio y Meta seguía bloqueando el envío por el pago.</p>
+  <p><span class="tag">Por confirmar</span>Cuándo se ofrece Kapso vs tarjeta del comercio, y quién paga los mensajes al final. Confirmar con Javiera Castro.</p>
 
   <h3>Cómo se carga la tarjeta</h3>
   <ol class="order">
@@ -604,7 +608,7 @@
     <li>Si el paciente llega desde un anuncio que abre WhatsApp y se le responde dentro de 24 horas, se abre una ventana sin cobro.</li>
     <li>Meta cobra el consumo a la tarjeta cargada en la cuenta de WhatsApp: no hay que «domiciliar» aparte.</li>
   </ul>
-  <p>La guía para mandarle al comercio es <a href="https://claude.ai/artifact/WMFxtJqg6geam5vzkQCgxn" target="_blank" rel="noopener">Cobro de WhatsApp 2026</a>: tarifas por país, las dos ventanas y cómo pagar menos. Si su plan cubre parte del costo de Meta, está en el capítulo 7 de la KB, «Cobro de Meta por mensaje de WhatsApp».</p>
+  <p>La guía para mandarle al comercio es <a href="https://claude.ai/artifact/WMFxtJqg6geam5vzkQCgxn" target="_blank" rel="noopener">Cobro de WhatsApp 2026</a>: tarifas por país, las dos ventanas y cómo pagar menos. Si su plan cubre parte del costo de Meta, rige el capítulo 7 de la KB («Cobro de Meta por mensaje de WhatsApp»): la cobertura de AgendaPro dura hasta el <b>31 de diciembre de 2026</b> (devuelta como crédito si tiene tarjeta y verificación; recordatorios, automatizaciones y plantillas nunca entraron). Desde el 1-ene-2027 aún no está 100% definido, pero inicialmente se propone que lo pague el comercio directo a Meta.</p>
   <div class="callout amber"><p><b>Si el comercio no sabía que Meta cobra aparte, la reunión se frena.</b> No fuerces: termina con Finalizar sin método de pago, acláralo con el comercial y la tarjeta se carga después (<a href="#e4">E4</a>). Lo ideal es que el comercial lo explique antes de la sesión.</p></div>
 
   <div class="pager"><a class="btn ghost" href="#conectar">Anterior: 3. Conectar</a><a class="btn dark" href="#activar">Siguiente: 5. Escucha y activación</a></div>
@@ -627,14 +631,16 @@
       </ul></li>
     <li><strong>Simulador</strong> <span class="meta">/crm/prisma/simulator</span>
       <ul>
-        <li>El comercio escribe como si fuera paciente y marca lo que hay que cambiar. Mínimo 10 casos reales.</li>
-        <li>Respondes cada caso el mismo día.</li>
+        <li>El comercio escribe como si fuera paciente y marca lo que hay que cambiar (casos base: 5 + casos reales del comercio). Desde el 1-dic acepta <b>imágenes y PDF</b> (+, arrastrar o Cmd+V) y permite comprobar qué archivos de <b>Conocimiento › Archivos</b> envía el agente.</li>
+        <li>Los comentarios simples (una regla o dato nuevo) <b>se aplican solos en ~1 minuto</b>; lo sensible (precios, pagos, escalamiento, errores) pasa a revisión de Health y se responde el mismo día.</li>
         <li>Simular un escalamiento manda el aviso real al teléfono del centro: marca toda prueba con «PRUEBA» o usa la cuenta de pruebas 367953.</li>
       </ul></li>
-    <li><strong>Configuración › Conocimiento</strong>
+    <li><strong>Conocimiento, Respuestas rápidas y Roles</strong>
       <ul>
-        <li>Lo que salió del simulador va a Conocimiento, a Preguntas frecuentes o a escalamiento.</li>
-        <li>Precios, servicios y equipo se corrigen en la agenda, nunca aquí.</li>
+        <li>Lo que salió del simulador va a <b>Conocimiento</b> (Mi negocio, Servicios, Equipo, FAQs, <b>Documentos</b> hasta 40.000 caracteres para promos/convenios/indicaciones y <b>Archivos</b> multimedia en despliegue).</li>
+        <li>Precios, servicios y horarios se corrigen en la agenda, nunca aquí (siempre manda el precio de la agenda).</li>
+        <li><b>Respuestas rápidas (<code>/</code>):</b> ahora aceptan texto, imagen, <b>audio (nota de voz), video MP4 y PDF</b>, con filtros y atajos por sede (en cuentas con el módulo).</li>
+        <li><b>Roles y permisos:</b> Prisma lee los roles de AgendaPro y Reservo (administrador, recepción, profesional) y bloquea lo no permitido. Excepciones por persona o sección se piden por ticket a Health (todavía no hay pantalla editable para el comercio ni permisos por sucursal).</li>
       </ul></li>
     <li><strong>Las conversaciones reales del proveedor anterior</strong>
       <p>El equipo Prisma las prueba contra el agente en el simulador antes de decir «está listo».</p></li>
@@ -647,11 +653,11 @@
 
   <h3>Semana 2: sesión 2</h3>
   <ol class="order">
-    <li><b>Prueba de punta a punta:</b> mensaje, respuesta y reserva reales en su agenda, marcadas PRUEBA.</li>
+    <li><b>Prueba de punta a punta:</b> mensaje, respuesta y reserva reales en su agenda, marcadas PRUEBA (las reservas del agente llevan comentario que empieza con «Agendado por Prisma»).</li>
     <li><b>El comercio aprueba y se enciende el agente.</b></li>
-    <li><b>Chats</b> (/crm/prisma/conversations): «Requiere atención» es lo primero que se mira cada día. Se puede tomar un chat, devolverlo al agente o marcarlo resuelto. Cada respuesta se califica con me gusta o no me gusta. Si alguien del equipo escribe, la IA se apaga en ese chat y vuelve sola después de 10 minutos de silencio.</li>
-    <li><b>CRM</b> (/crm/prisma/crm/acquisition): las etapas van de nueva conversación a contactado, agendado y asistió. La tarjeta se mueve sola. Sin respuesta en 2 días, pasa a «Requiere atención».</li>
-    <li><b>Automatizaciones</b> (/crm/prisma/messaging): al conectar se crean 3 activas. Solo se enciende lo que el comercio pidió. Cada una tiene dos interruptores: el de la automatización y el de su segmento.</li>
+    <li><b>Chats</b> (/crm/prisma/conversations): «Requiere atención» es lo primero que se mira cada día. Se puede tomar un chat, devolverlo al agente o marcarlo resuelto. Si alguien del equipo escribe, la IA se apaga en ese chat y vuelve sola después de <b>10 minutos de silencio</b> por defecto (ajustable por comercio; <b>24 h</b> si escaló y nadie respondió). Los chats del Equipo van a «Esperan tu respuesta», los chats sin mensaje del paciente aparecen cerrados con botón de plantilla, y al sumar operadores se eligen entre los usuarios activos.</li>
+    <li><b>Embudo / CRM (Mi embudo autogestionable)</b> (/crm/prisma/crm/acquisition): las tarjetas se mueven solas con la agenda y muestran íconos (+ morado = primera vez, check verde = ya vino, $ verde = campaña pagada). Desde el 3-dic el comercio <b>crea y ordena sus propias columnas y etiquetas</b> desde la tuerca, tiene columna automática <b>Profesionales</b> para chats del Equipo (por defecto en cuentas nuevas; por ticket en anteriores) y botón <b>Reactivar con plantilla</b> en la pestaña Chat de la ficha del paciente.</li>
+    <li><b>Automatizaciones</b> (/crm/prisma/messaging): vista renovada por tipo (<b>Confirmación de agenda</b>, <b>Recuperación de pacientes</b>, <b>Marketing y difusión</b>) con panel lateral de plantillas y envíos de una sola vez que salen apenas Meta aprueba. En producción se instalan <b>4 de los 6 paquetes</b>: los segmentos nacen pausados (la automatización nace prendida en AgendaPro y apagada en Reservo). Revisar una por una antes de activar.</li>
     <li>Los primeros días se revisan <b>todas</b> las conversaciones, todos los días.</li>
   </ol>
   <div class="callout amber"><p><b>Nada de automatizaciones ni campañas masivas apenas se conecta un número</b>, menos si tuvo bloqueos. Nunca dos automatizaciones con la misma plantilla, ni recordatorios para citas cuya hora de envío ya pasó: se disparan todos juntos y Meta lo lee como spam (<a href="#d8">D8</a>).</p></div>
@@ -1354,8 +1360,11 @@
     <tr><th>En Reservo</th><th>Cómo funciona</th></tr>
     <tr><td>Un precio, servicio u horario mal</td><td>Se corrige en Reservo y se sincroniza cada ~5 min</td></tr>
     <tr><td>Servicios que ve el agente</td><td>Solo los marcados «En reserva online» y con profesional asignado</td></tr>
-    <tr><td>Link de pago y abono</td><td>Hoy se deriva al equipo. No lo prometas. <span class="tag">Por confirmar</span>El 17-nov se dijo que, si Reservo lo permite, no hay problema</td></tr>
+    <tr><td>Link de pago y abono</td><td>En Reservo hoy no cobra: esos casos se derivan al equipo. (En AgendaPro sí manda link de pago/abono si se enciende el módulo Pagos, que viene apagado por defecto; Perú por confirmar)</td></tr>
     <tr><td>Pago online obligatorio</td><td>Si no se paga en 15 min, Reservo borra la cita. Decide con el comercio qué hace el agente</td></tr>
+    <tr><td>Boxes (recursos/salas)</td><td>Soporte completo de boxes en Reservo desde el 3-dic (validación de disponibilidad y asignación al agendar)</td></tr>
+    <tr><td>Tutores y personas a cargo</td><td>Si la cuenta permite varios clientes con el mismo teléfono, registra personas a cargo con fichas separadas (desde el 24-nov)</td></tr>
+    <tr><td>Indicaciones, convenios, previsión y RUT</td><td>No lee las indicaciones del servicio, el precio por convenio ni la previsión. Valida el documento como RUT chileno, así que falla con DNI argentino</td></tr>
     <tr><td>Gift cards</td><td>No: hoy el agente no reconoce los códigos vendidos en Reservo. Está pedido. Si es clave para el comercio, avisa antes de encender</td></tr>
     <tr><td>Alta de la cuenta</td><td>Técnica: clave del panel de Reservo y token de la API del centro</td></tr>
     <tr><td>Cadena con centros que no comparten pacientes</td><td>Funciona</td></tr>
@@ -1374,7 +1383,10 @@
   <div class="tbl"><table>
     <tr><th>El comercio dice</th><th>Qué pasa</th><th>Qué hacer</th></tr>
     <tr><td>«No me reconoce»</td><td>Prueba desde su propio número y el agente lo trata como profesional</td><td>Probar desde otro número o en el simulador</td></tr>
-    <tr><td>«La IA me pisa los chats»</td><td>Cuando alguien del equipo escribe, la IA se apaga y vuelve después de 10 min de silencio</td><td>Explicárselo. El tiempo se ajusta por comercio (escalar)</td></tr>
+    <tr><td>«La IA me pisa los chats»</td><td>Cuando alguien del equipo escribe (desde Chats o el teléfono), la IA se apaga y vuelve tras <b>10 min de silencio</b> por defecto (ajustable por comercio; <b>24 h</b> si escaló y nadie respondió)</td><td>Explicárselo. El tiempo se ajusta por comercio (escalar)</td></tr>
+    <tr><td>«El agente dejó de responder»</td><td>1) Llegó al tope de mensajes del plan (se corta sin avisar; se ve en «Mi plan»). 2) Salió el saludo o mensaje de ausencia de WhatsApp Business (cuenta como persona; causa #1)</td><td>Revisar «Mi plan», apagar respuestas automáticas de WhatsApp Business y reactivar el agente en el chat</td></tr>
+    <tr><td>«No mandó el link de videollamada»</td><td>En teleconsultas con Prisma, el link solo sale por WhatsApp cuando la cita está marcada como <b>Pagada</b> (100%)</td><td>Confirmar que la cita esté en estado Pagada y no solo con abono o pendiente</td></tr>
+    <tr><td>«No tengo permiso» en Prisma</td><td>Prisma lee los roles de AgendaPro y Reservo (administrador, recepción, profesional) y bloquea lo no permitido</td><td>Corregir el rol en la agenda o pedir una excepción puntual por ticket a Health</td></tr>
     <tr><td>«No terminó el chat»</td><td>Escaló</td><td>Revisar «Requiere atención» y quién tenía que retomarlo</td></tr>
     <tr><td>«Me vuelve a preguntar todo»</td><td>Lo de hace más de 18 h le llega resumido</td><td>Lo que tenga que recordar va en las notas del paciente</td></tr>
     <tr><td>«No ofrece todas las horas»</td><td>Capacidad compartida, o el servicio no está «En reserva online»</td><td>Comparar con el sitio de reservas</td></tr>
@@ -1442,7 +1454,9 @@ Nos vemos en [link].</pre><button class="copy">Copiar</button></div></div>
   <details><summary>¿Cuándo se prende?</summary><div class="inner"><p>Cuando responde bien en el simulador y ustedes lo aprueban.</p></div></details>
   <details><summary>¿Por qué una tarjeta? ¿Ustedes me cobran?</summary><div class="inner"><p>Es de Meta: cobra los mensajes que manda el negocio. Sin pago no salen recordatorios. Si su plan cubre una parte, está en el capítulo 7 de la KB (<a href="#e4">E4</a>).</p></div></details>
   <details><summary>¿Cuánto cuesta el agente?</summary><div class="inner"><p>No se responde en el onboarding. Se agenda con el KAM.</p></div></details>
-  <details><summary>¿Manda link de pago?</summary><div class="inner"><p>Hoy no: esos casos los deriva al equipo.</p></div></details>
+  <details><summary>¿Manda link de pago?</summary><div class="inner"><p>Sí en cuentas de AgendaPro con el módulo de <b>Pagos</b> encendido (manda link de pago o abono, o pide transferencia, solo para servicios con pago online; viene apagado por defecto; Perú por confirmar). En Reservo hoy no cobra: esos casos se derivan al equipo.</p></div></details>
+  <details><summary>¿Manda el link de videollamada en teleconsultas?</summary><div class="inner"><p>Sí, pero solo cuando la cita está marcada como <b>Pagada</b> (100%). Si queda pendiente o solo con abono, el link no sale por WhatsApp.</p></div></details>
+  <details><summary>¿Puede agendar una mamá para sus hijos desde el mismo WhatsApp?</summary><div class="inner"><p>Sí, en cuentas que permiten varios clientes con el mismo teléfono (AgendaPro y Reservo). El adulto queda como titular y las personas a su cargo se registran en fichas separadas.</p></div></details>
   <details><summary>¿Reconoce mis gift cards?</summary><div class="inner"><p>Hoy no. Está pedido.</p></div></details>
   <details><summary>¿La agencia puede meter su bot?</summary><div class="inner"><p>No: un proveedor por número. Con dos bots en Instagram responden los dos y Meta puede bloquear por spam.</p></div></details>
   <details><summary>Meta me bloqueó el número, ¿qué hago?</summary><div class="inner"><p>No toques nada: no desconectes, no muevas el portafolio, no elimines el número ni vuelvas a verificar. Levantamos un ticket prioritario con Meta y te avisamos (<a href="#d8">D8</a>).</p></div></details>
@@ -1515,11 +1529,11 @@ Si viene de otro proveedor, ¿confirmó la liberación?:</pre><button class="cop
     <tr><th>Qué</th><th>Dónde</th></tr>
     <tr><td>Guía de desbloqueo de WhatsApp (para el comercio)</td><td><a href="desbloqueo-whatsapp.html" target="_blank" rel="noopener">Abrir</a></td></tr>
     <tr><td>Guía de cobro de WhatsApp (para el comercio)</td><td><a href="https://claude.ai/artifact/WMFxtJqg6geam5vzkQCgxn" target="_blank" rel="noopener">Abrir</a></td></tr>
-    <tr><td>Guía Onboarding Prisma, con los 8 videos (para el equipo)</td><td><a href="onboarding-prisma/index.html#inicio" target="_blank" rel="noopener">Abrir</a></td></tr>
+    <tr><td>Guía Onboarding Prisma, con los 8 videos (para el equipo)</td><td><a href="onboarding-prisma/index.html#inicio" target="_blank" rel="noopener">Abrir</a> (actualizada al 4-dic)</td></tr>
+    <tr><td>Referencia maestra en Notion + <code>/playbook</code> en Cursor</td><td><a href="https://app.notion.com/p/42bab34c233b8128a769cdf0fac1a81b" target="_blank" rel="noopener">Prisma: cómo funciona y cómo se pone en marcha</a> (<b>capítulo 66 de la KB</b>). <code>/playbook</code> ya responde con esto, migración (cap 63) y fallas Meta (cap 64), y se actualiza a diario con <code>#health-bu</code>, <code>#hnd-devs</code> y <code>#fichas-pro</code></td></tr>
     <tr><td>Simulador de conexión con Meta (para practicar)</td><td><a href="simulador-conexion-meta.html" target="_blank" rel="noopener">Abrir</a></td></tr>
     <tr><td>Kit de onboarding de Prisma (Cursor): los 13 documentos y la demo por rubro</td><td>Lo mandó Javiera Castro por Slack el 16-nov (<code>prisma-onboarding-cursor.zip</code>). Se abre en Cursor con File › Open Folder</td></tr>
-    <tr><td>Presentación de Prisma vista por vista</td><td><a href="https://claude.ai/artifact/XZWNrW9WaH6kgZsucxYpQ9" target="_blank" rel="noopener">Abrir</a>. Si no abre, pídesela a Javiera Castro</td></tr>
-    <tr><td>Back office de Prisma</td><td><a href="https://hnd-bo.agendaprops.com/bo" target="_blank" rel="noopener">hnd-bo.agendaprops.com/bo</a></td></tr>
+    <tr><td>Back office de Prisma</td><td><a href="https://hnd-bo.agendaprops.com/bo" target="_blank" rel="noopener">hnd-bo.agendaprops.com/bo</a> (pestaña Auditoría muestra si el agente respondería ahora)</td></tr>
     <tr><td>Tablero de seguimiento de onboarding</td><td><a href="https://hnd-bo.agendaprops.com/bo/onboarding" target="_blank" rel="noopener">hnd-bo.agendaprops.com/bo/onboarding</a></td></tr>
     <tr><td>Fichas de cada falla, con capturas</td><td><a href="https://github.com/agendapro/hnd-meta-cases" target="_blank" rel="noopener">agendapro/hnd-meta-cases</a> (índice en INDEX.md)</td></tr>
     <tr><td>Cuenta para probar Prisma</td><td>Company 367953. Se personifica para probar el agente, el simulador y las vistas</td></tr>
@@ -1570,16 +1584,15 @@ Si viene de otro proveedor, ¿confirmó la liberación?:</pre><button class="cop
 <section class="page" id="pendientes">
   <h2>Por confirmar</h2>
   <p class="lead">Lo que todavía no está resuelto. Hasta que se confirme, sigue lo que dice esta guía y pregunta en #meta-prisma.</p>
-  <h3>Proceso y Prisma</h3>
+  <h3>Proceso y Prisma (al 4-dic-2026)</h3>
   <ul class="check">
-    <li><b>Kapso o tarjeta</b> cuando el comercio tenía línea de crédito con el proveedor anterior. La capacitación dice Kapso y el kit dice cargar la tarjeta del comercio. Confirmar con Javiera Castro</li>
-    <li><b>Quién genera y manda el link de conexión:</b> hoy onboarding Health; puede pasar a onboarding Chile según cómo avance el aprendizaje</li>
-    <li><b>Cómo volver a Mi Agente</b> cuando la cuenta ya está conectada. Preguntado en #meta-prisma el 19-nov, sin respuesta</li>
-    <li><b>En qué momento se le presenta Sebastián al comercio.</b> Preguntado el 19-nov, sin respuesta</li>
-    <li><b>Cómo se usan el CRM y la ticketera de Sebastián</b></li>
-    <li><b>Link de pago en cuentas Reservo:</b> hoy se deriva, pero el 17-nov se dijo que sí se puede si Reservo lo permite</li>
-    <li><b>Cadenas que comparten pacientes:</b> se anunciaron «en unos días» el 16-nov</li>
-    <li><b>Qué parte del costo de Meta cubre el plan:</b> las cifras de las reuniones no coinciden. Rige el capítulo 7 de la KB</li>
+    <li><b>Quién paga Meta desde el 1-ene-2027:</b> la cobertura de AgendaPro termina el 31-dic-2026; aún no está 100% definido, pero inicialmente se propone que lo pague el comercio directo a Meta</li>
+    <li><b>Otros planes de Prisma además del Individual Pro IA:</b> cambian seguido y difieren entre KAM e ISR (sin lista fija confirmada)</li>
+    <li><b>Kapso o tarjeta</b> cuando el comercio tenía línea de crédito con el proveedor anterior, y quién paga los mensajes al final. Confirmar con Javiera Castro</li>
+    <li><b>Fecha en que la conexión pasa a onboarding Chile</b> (confirmado que pasará, sin fecha definida) y quién genera y manda el link</li>
+    <li><b>Link de pago en cuentas de Perú:</b> sin confirmar (en AgendaPro otros países sí con Pagos encendido; en Reservo hoy no)</li>
+    <li><b>Cómo volver a Mi Agente</b> cuando la cuenta ya está conectada (hoy al apretar Encender desaparece el Simulador y los cambios se piden a Health)</li>
+    <li><b>Cadenas que comparten pacientes en Reservo:</b> se anunciaron «en unos días» el 16-nov</li>
     <li><b>Qué socio aparece en Plataforma para empresas</b> cuando el cobro lo gestiona Kapso: el Mapa de fallas dice AgendaPro y la guía de migración cuenta un caso en que aparecía Kapso</li>
   </ul>
   <h3>Mapa de fallas</h3>
@@ -1595,7 +1608,7 @@ Si viene de otro proveedor, ¿confirmó la liberación?:</pre><button class="cop
   <div class="pager"><a class="btn ghost" href="#recursos">Anterior: Reuniones y herramientas</a><a class="btn dark" href="#inicio">Volver al inicio</a></div>
 </section>
 
-<footer>AgendaPro Health · 27 de noviembre de 2026 · Arma en un solo lugar «Migrar un comercio desde otro agente de IA a Prisma» (20-nov) y «Conectar WhatsApp, Facebook e Instagram + Mapa de fallas Meta» (24-nov), con el diseño de la Guía Onboarding Prisma de Valentina López. Fuentes: kit de onboarding de Prisma de Javiera Castro, Mapa de fallas Meta de Valentina López y repositorio agendapro/hnd-meta-cases.</footer>
+<footer>AgendaPro Health · 4 de diciembre de 2026 · Arma en un solo lugar «Migrar un comercio desde otro agente de IA a Prisma» (capítulo 63), «Conectar WhatsApp, Facebook e Instagram + Mapa de fallas Meta» (capítulo 64) y los lanzamientos de «Prisma: cómo funciona y cómo se pone en marcha» (capítulo 66 de <code>/playbook</code>), con el diseño de la Guía Onboarding Prisma de Valentina López. Fuentes: #health-bu, #hnd-devs, #fichas-pro, kit de Javiera Castro, Mapa de fallas Meta de Valentina López y agendapro/hnd-meta-cases.</footer>
 </main>
 
 </div>
