@@ -1,0 +1,1093 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Capacitación Onboarding · Prisma</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+    --font: 'Google Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    --surface-default: #FFFFFF;
+    --surface-subtle: #F7F8FA;
+    --surface-muted: #EFEFF2;
+    --surface-strong: #DFE3EA;
+    --surface-brand: #F5F3FF;
+    --surface-rose: #FDF2F8;
+    --surface-peach: #FFF7ED;
+    --surface-green: #ECFDF5;
+    --border-subtle: #E6E8EE;
+    --text-default: #101827;
+    --text-subtle: #48566A;
+    --text-muted: #7C8798;
+    --ai-from: #FB923C;
+    --ai-via: #EC4899;
+    --ai-to: #A855F7;
+    --pink-ink: #B81D5E;
+    --purple-ink: #6D28D9;
+    --orange-ink: #C2410C;
+    --green-ink: #15803D;
+}
+
+html, body {
+    height: 100%; overflow: hidden;
+    background: var(--surface-default);
+    color: var(--text-default);
+    font-family: var(--font);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+/* ── Slides ── */
+.slide {
+    position: relative; width: 100%; height: 100vh;
+    display: none; flex-direction: column; align-items: center; justify-content: center;
+    padding: 72px 56px 56px; overflow: hidden;
+    background: var(--surface-default);
+}
+.slide.active { display: flex; }
+
+.slide.theme-gradient {
+    background: linear-gradient(128deg, #FB923C 0%, #EC4899 50%, #A855F7 100%);
+    color: #FFFFFF;
+}
+
+/* ── Atmósferas ── */
+.blob {
+    position: absolute; border-radius: 50%; pointer-events: none; z-index: 0;
+    filter: blur(110px); opacity: 0.45;
+    animation: drift 22s ease-in-out infinite alternate;
+}
+.blob.b1 { width: 520px; height: 520px; background: radial-gradient(circle, rgba(251,146,60,0.48), transparent 68%); top: -180px; left: -140px; }
+.blob.b2 { width: 500px; height: 500px; background: radial-gradient(circle, rgba(236,72,153,0.34), transparent 68%); bottom: -200px; right: -120px; animation-delay: -7s; }
+.blob.b3 { width: 440px; height: 440px; background: radial-gradient(circle, rgba(168,85,247,0.36), transparent 68%); top: 20%; right: -150px; animation-delay: -13s; }
+@keyframes drift {
+    0%   { transform: translate(0,0) scale(1); }
+    100% { transform: translate(32px, -24px) scale(1.06); }
+}
+
+.glow { position: absolute; inset: -10%; pointer-events: none; z-index: 0; animation: breathe 16s ease-in-out infinite alternate; }
+.glow.warm {
+    background:
+        radial-gradient(ellipse 68% 58% at 15% 18%, rgba(251,146,60,0.18), transparent 62%),
+        radial-gradient(ellipse 62% 52% at 88% 85%, rgba(236,72,153,0.13), transparent 60%);
+}
+.glow.cool {
+    background:
+        radial-gradient(ellipse 68% 58% at 85% 18%, rgba(168,85,247,0.16), transparent 62%),
+        radial-gradient(ellipse 60% 52% at 14% 84%, rgba(236,72,153,0.11), transparent 60%);
+}
+.glow.aurora {
+    background:
+        radial-gradient(ellipse 80% 54% at 50% 0%, rgba(236,72,153,0.14), transparent 64%),
+        radial-gradient(ellipse 56% 50% at 88% 88%, rgba(251,146,60,0.14), transparent 60%);
+}
+@keyframes breathe {
+    0%   { opacity: 0.72; transform: scale(1); }
+    100% { opacity: 1;    transform: scale(1.03); }
+}
+
+.grain {
+    position: absolute; inset: 0; pointer-events: none; z-index: 1; opacity: 0.03;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.vignette {
+    position: absolute; inset: 0; pointer-events: none; z-index: 1;
+    background: radial-gradient(ellipse 85% 85% at 50% 50%, transparent 62%, rgba(16,24,39,0.03) 100%);
+}
+.slide.theme-gradient .vignette {
+    background: radial-gradient(ellipse 80% 80% at 50% 50%, transparent 50%, rgba(45,10,60,0.18) 100%);
+}
+
+/* ── Contenedor ── */
+.content {
+    position: relative; z-index: 2;
+    width: 100%; max-width: 1120px;
+}
+.content.narrow { max-width: 900px; }
+
+/* ── Tipografía ── */
+.eyebrow {
+    font-size: 12.5px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--pink-ink); margin-bottom: 10px;
+    display: inline-flex; align-items: center; gap: 8px;
+}
+.slide.theme-gradient .eyebrow { color: rgba(255,255,255,0.88); }
+
+.cover-title {
+    font-size: clamp(44px, 5.8vw, 72px); font-weight: 700;
+    line-height: 1.06; letter-spacing: -0.03em; color: var(--text-default);
+}
+.h2 {
+    font-size: clamp(27px, 3.3vw, 40px); font-weight: 700;
+    line-height: 1.14; letter-spacing: -0.025em; color: var(--text-default);
+    margin-bottom: 8px;
+}
+.lead {
+    font-size: clamp(15px, 1.55vw, 17.5px); line-height: 1.48;
+    color: var(--text-subtle); max-width: 68ch; margin-bottom: 22px;
+}
+.phrase {
+    font-size: clamp(32px, 4.4vw, 52px); font-weight: 500;
+    line-height: 1.16; letter-spacing: -0.028em; color: var(--text-default);
+    text-wrap: balance;
+}
+.slide.theme-gradient .phrase { color: #FFFFFF; }
+.phrase .strong { font-weight: 700; }
+
+.support {
+    margin-top: 16px; font-size: clamp(16px, 1.7vw, 19px);
+    line-height: 1.5; color: var(--text-subtle); max-width: 58ch;
+}
+
+.gradText {
+    font-weight: 700;
+    background: linear-gradient(95deg, #EA580C 0%, #DB2777 50%, #7E22CE 100%);
+    background-size: 200% 100%;
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    animation: sheen 8s ease-in-out infinite alternate;
+}
+@keyframes sheen { 0% { background-position: 0% 50%; } 100% { background-position: 100% 50%; } }
+
+/* ── Stream de palabras ── */
+[data-stream] .w {
+    display: inline-block; opacity: 0; transform: translateY(10px); filter: blur(4px);
+    transition: opacity 420ms cubic-bezier(0.22,1,0.36,1), transform 420ms cubic-bezier(0.22,1,0.36,1), filter 420ms ease;
+}
+[data-stream] .w.on { opacity: 1; transform: translateY(0); filter: blur(0); }
+
+/* ── Grids & Tarjetas ── */
+.grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.grid-5 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+.grid-6 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+
+.card {
+    background: var(--surface-default);
+    border: 1px solid var(--border-subtle);
+    border-radius: 20px;
+    padding: 20px 22px;
+    box-shadow: 0 12px 32px -24px rgba(16,24,39,0.18);
+}
+.card.soft { background: var(--surface-subtle); box-shadow: none; }
+.card.brand { background: var(--surface-brand); border-color: #E2D9FA; box-shadow: none; }
+.card.rose { background: var(--surface-rose); border-color: #F6CFE0; box-shadow: none; }
+.card.peach { background: var(--surface-peach); border-color: #FAD9B8; box-shadow: none; }
+.card.green { background: var(--surface-green); border-color: #B7EBD0; box-shadow: none; }
+.card.glass {
+    background: rgba(255,255,255,0.14);
+    border: 1px solid rgba(255,255,255,0.28);
+    backdrop-filter: blur(12px); color: #FFFFFF; box-shadow: none;
+}
+
+.card h3 { font-size: 17px; font-weight: 700; color: var(--text-default); margin-bottom: 8px; line-height: 1.25; }
+.card.glass h3 { color: #FFFFFF; }
+.card p { font-size: 14.5px; line-height: 1.48; color: var(--text-subtle); }
+.card.glass p { color: rgba(255,255,255,0.92); }
+
+/* ── Etiquetas y badges ── */
+.tag {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 11.5px; font-weight: 700; letter-spacing: 0.02em;
+    padding: 4px 10px; border-radius: 999px; margin-bottom: 10px;
+}
+.tag.ai { background: var(--surface-rose); color: var(--pink-ink); }
+.tag.purple { background: var(--surface-brand); color: var(--purple-ink); }
+.tag.orange { background: var(--surface-peach); color: var(--orange-ink); }
+.tag.green { background: var(--surface-green); color: var(--green-ink); }
+.tag.neutral { background: var(--surface-muted); color: var(--text-subtle); }
+.tag.white { background: rgba(255,255,255,0.22); color: #FFFFFF; }
+
+.icon-badge {
+    width: 34px; height: 34px; border-radius: 10px;
+    display: inline-flex; align-items: center; justify-content: center;
+    margin-bottom: 10px; background: var(--surface-rose); color: var(--pink-ink);
+}
+.icon-badge.purple { background: var(--surface-brand); color: var(--purple-ink); }
+.icon-badge.orange { background: var(--surface-peach); color: var(--orange-ink); }
+
+/* ── Listas limpias ── */
+.list { list-style: none; display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
+.list li {
+    position: relative; padding-left: 16px;
+    font-size: 14.5px; line-height: 1.45; color: var(--text-subtle);
+}
+.list li::before {
+    content: ""; position: absolute; left: 0; top: 8px;
+    width: 6px; height: 6px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--ai-from), var(--ai-via), var(--ai-to));
+}
+.list li strong { color: var(--text-default); font-weight: 600; }
+
+.num-list { list-style: none; display: flex; flex-direction: column; gap: 11px; counter-reset: nl; }
+.num-list li {
+    counter-increment: nl;
+    position: relative;
+    padding-left: 34px;
+    font-size: 14.5px; line-height: 1.46; color: var(--text-subtle);
+}
+.num-list li::before {
+    content: counter(nl);
+    position: absolute; left: 0; top: 1px;
+    width: 24px; height: 24px; border-radius: 50%;
+    background: var(--surface-subtle); border: 1px solid var(--border-subtle);
+    color: var(--text-default); font-size: 12px; font-weight: 700;
+    display: inline-flex; align-items: center; justify-content: center;
+}
+.num-list li strong { color: var(--text-default); font-weight: 600; }
+
+/* ── Banners y notas ── */
+.callout {
+    margin-top: 16px; padding: 13px 18px; border-radius: 15px;
+    background: var(--surface-subtle); border: 1px solid var(--border-subtle);
+    display: flex; align-items: flex-start; gap: 12px;
+    font-size: 14px; line-height: 1.48; color: var(--text-subtle);
+}
+.callout.warn { background: var(--surface-rose); border-color: #F6CFE0; color: var(--text-default); }
+.callout.peach { background: var(--surface-peach); border-color: #FAD9B8; color: var(--text-default); }
+.callout strong { color: var(--text-default); }
+.callout svg { flex-shrink: 0; margin-top: 2px; }
+
+/* ── Fase cards (Slide 4) ── */
+.phase-card {
+    background: var(--surface-default); border: 1px solid var(--border-subtle);
+    border-radius: 18px; padding: 16px;
+    display: flex; flex-direction: column; gap: 8px;
+    box-shadow: 0 12px 28px -22px rgba(16,24,39,0.16);
+}
+.phase-card.self { background: var(--surface-subtle); border-style: dashed; border-color: #CBD5E1; box-shadow: none; }
+.phase-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.phase-num {
+    width: 28px; height: 28px; border-radius: 9px;
+    background: linear-gradient(135deg, var(--ai-from), var(--ai-via), var(--ai-to));
+    color: #FFFFFF; font-size: 13px; font-weight: 700;
+    display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.phase-card.self .phase-num { background: var(--text-subtle); }
+.phase-owner {
+    font-size: 10.5px; font-weight: 700; padding: 3px 8px; border-radius: 999px;
+    background: var(--surface-rose); color: var(--pink-ink); white-space: nowrap;
+}
+.phase-card.self .phase-owner { background: #E2E8F0; color: #334155; }
+.phase-card h3 { font-size: 16px; font-weight: 700; color: var(--text-default); }
+.phase-card p { font-size: 13.5px; line-height: 1.44; color: var(--text-subtle); }
+
+/* ── Pills requisitos (Slide 7) ── */
+.req-strip {
+    display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px;
+}
+.req-pill {
+    font-size: 13px; font-weight: 500; color: var(--text-default);
+    background: var(--surface-subtle); border: 1px solid var(--border-subtle);
+    padding: 6px 12px; border-radius: 999px;
+}
+.req-pill b { font-weight: 700; color: var(--pink-ink); }
+
+/* ── Timeline horizontal (Slide 7) ── */
+.step-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+.step-box {
+    background: var(--surface-default); border: 1px solid var(--border-subtle);
+    border-radius: 16px; padding: 15px;
+}
+.step-box.opt { background: var(--surface-subtle); border-style: dashed; border-color: #CBD5E1; }
+.step-box .who {
+    font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;
+    color: var(--pink-ink); margin-bottom: 5px;
+}
+.step-box.opt .who { color: var(--text-muted); }
+.step-box h4 { font-size: 14.5px; font-weight: 700; margin-bottom: 6px; color: var(--text-default); }
+.step-box p { font-size: 13px; line-height: 1.42; color: var(--text-subtle); }
+
+/* ── Tablas limpias ── */
+.clean-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.clean-table th {
+    text-align: left; font-size: 11.5px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.04em; color: var(--text-muted); padding: 6px 10px 8px 0;
+    border-bottom: 1px solid var(--border-subtle);
+}
+.clean-table td {
+    padding: 9px 10px 9px 0; border-bottom: 1px solid var(--border-subtle);
+    vertical-align: top; color: var(--text-subtle); line-height: 1.4;
+}
+.clean-table td:first-child { font-weight: 600; color: var(--text-default); }
+.clean-table tr:last-child td { border-bottom: 0; }
+code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px; background: var(--surface-muted); color: var(--text-default);
+    padding: 2px 6px; border-radius: 6px;
+    overflow-wrap: anywhere; word-break: break-word;
+}
+
+/* ── Reglas compactas (Slide 11) ── */
+.rule-list { display: flex; flex-direction: column; gap: 9px; margin-top: 4px; }
+.rule-row {
+    display: flex; align-items: flex-start; gap: 10px;
+    font-size: 14px; line-height: 1.4; color: var(--text-subtle);
+}
+.rule-x {
+    width: 22px; height: 22px; border-radius: 7px; flex-shrink: 0; margin-top: 1px;
+    background: var(--surface-rose); color: var(--pink-ink);
+    display: inline-flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 11.5px;
+}
+.rule-row strong { color: var(--text-default); }
+
+/* ── Práctica interactiva (Slide 12) ── */
+.case-quote {
+    font-size: 14.5px; line-height: 1.5; color: var(--text-default);
+    background: var(--surface-subtle); border-left: 3px solid var(--ai-via);
+    padding: 12px 14px; border-radius: 0 12px 12px 0; margin: 10px 0 14px;
+}
+.reveal-btn {
+    border: 1px solid var(--text-default); background: var(--text-default); color: #FFFFFF;
+    font: 600 13px var(--font); padding: 8px 16px; border-radius: 999px; cursor: pointer;
+    transition: opacity 160ms ease, transform 160ms ease;
+}
+.reveal-btn:hover { opacity: 0.9; transform: translateY(-1px); }
+.reveal-box {
+    display: none; margin-top: 12px; padding: 13px 15px; border-radius: 14px;
+    background: var(--surface-green); border: 1px solid #B7EBD0;
+}
+.reveal-box.open { display: block; }
+.reveal-box .list li { font-size: 13.5px; color: var(--text-default); }
+
+/* ── Header flotante ── */
+#header {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 40px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.92) 0%, rgba(255,255,255,0.4) 65%, transparent 100%);
+    backdrop-filter: blur(8px);
+}
+#header .wordmark {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 14.5px; font-weight: 600; color: var(--text-default);
+}
+#dots { display: flex; gap: 5px; align-items: center; }
+#dots button {
+    border: 0; padding: 0; cursor: pointer;
+    display: block; height: 6px; border-radius: 3px; width: 6px;
+    background: var(--surface-strong);
+    transition: width 260ms cubic-bezier(0.23,1,0.32,1), background 200ms ease;
+}
+#dots button.past { background: var(--text-muted); }
+#dots button.active { width: 22px; background: linear-gradient(135deg, var(--ai-from), var(--ai-via), var(--ai-to)); }
+
+.counter-btn {
+    border: 1px solid var(--border-subtle); background: rgba(255,255,255,0.88);
+    color: var(--text-subtle); font: 600 12.5px var(--font);
+    padding: 5px 12px; border-radius: 999px; cursor: pointer;
+    font-feature-settings: "tnum";
+}
+.counter-btn:hover { border-color: var(--text-default); color: var(--text-default); }
+
+body:has(.slide.theme-gradient.active) #header { background: transparent; backdrop-filter: none; }
+body:has(.slide.theme-gradient.active) #header .wordmark { color: #FFFFFF; }
+body:has(.slide.theme-gradient.active) #header .wordmark svg path { fill: #FFFFFF; }
+body:has(.slide.theme-gradient.active) #dots button { background: rgba(255,255,255,0.35); }
+body:has(.slide.theme-gradient.active) #dots button.past { background: rgba(255,255,255,0.72); }
+body:has(.slide.theme-gradient.active) #dots button.active { background: #FFFFFF; }
+body:has(.slide.theme-gradient.active) .counter-btn {
+    background: rgba(255,255,255,0.18); border-color: rgba(255,255,255,0.35); color: #FFFFFF;
+}
+body:has(.slide.theme-gradient.active) #hint span { color: rgba(255,255,255,0.82); }
+
+#hint {
+    position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); z-index: 90;
+    pointer-events: none;
+}
+#hint span { font-size: 12px; color: var(--text-muted); letter-spacing: 0.02em; }
+
+/* ── Drawer índice rápido (tecla G) ── */
+#index-drawer {
+    position: fixed; inset: 0; z-index: 200;
+    background: rgba(16,24,39,0.45); backdrop-filter: blur(6px);
+    display: none; align-items: center; justify-content: center; padding: 32px;
+}
+#index-drawer.open { display: flex; }
+.drawer-box {
+    background: #FFFFFF; border-radius: 22px; max-width: 720px; width: 100%;
+    max-height: 82vh; overflow-y: auto; padding: 24px 26px;
+    border: 1px solid var(--border-subtle);
+    box-shadow: 0 30px 70px -20px rgba(16,24,39,0.3);
+}
+.drawer-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+.drawer-head h3 { font-size: 17px; font-weight: 700; }
+.drawer-close {
+    border: 1px solid var(--border-subtle); background: #FFFFFF; color: var(--text-default);
+    border-radius: 999px; padding: 6px 14px; font: 600 13px var(--font); cursor: pointer;
+}
+.drawer-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.drawer-item {
+    text-align: left; border: 1px solid var(--border-subtle); background: var(--surface-subtle);
+    border-radius: 12px; padding: 10px 12px; cursor: pointer; font: 500 13.5px var(--font);
+    color: var(--text-default); display: flex; gap: 10px; align-items: baseline;
+}
+.drawer-item:hover { border-color: var(--pink-ink); background: var(--surface-rose); }
+.drawer-item.current { background: var(--text-default); color: #FFFFFF; border-color: var(--text-default); }
+.drawer-item b { font-size: 12px; opacity: 0.65; flex-shrink: 0; font-feature-settings: "tnum"; }
+
+@media (max-width: 960px) {
+    .slide { padding: 72px 24px 48px; }
+    .grid-4, .grid-5, .step-row, .grid-3, .grid-6 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 700px) {
+    .grid-2, .grid-3, .grid-4, .grid-5, .grid-6, .step-row, .drawer-list { grid-template-columns: 1fr; }
+    #header { padding: 14px 20px; }
+    #dots { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .gradText, .blob, .glow, [data-stream] .w.on { animation: none; }
+    [data-stream] .w { opacity: 1; }
+}
+@media print {
+    body { overflow: visible; height: auto; }
+    #header, #hint, #index-drawer { display: none !important; }
+    .slide { display: flex !important; page-break-after: always; height: 100vh; }
+    [data-stream] .w { opacity: 1 !important; }
+    .reveal-box { display: block !important; }
+}
+</style>
+</head>
+<body>
+
+<div id="header">
+    <div class="wordmark">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <defs><linearGradient id="sgh" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#FB923C"/><stop offset="0.5" stop-color="#EC4899"/><stop offset="1" stop-color="#A855F7"/>
+            </linearGradient></defs>
+            <path d="M12 0C12 6.627 6.627 12 0 12c6.627 0 12 5.373 12 12 0-6.627 5.373-12 12-12-6.627 0-12-5.373-12-12Z" fill="url(#sgh)"/>
+        </svg>
+        Prisma · Onboarding
+    </div>
+    <div id="dots" aria-label="Progreso de diapositivas"></div>
+    <button class="counter-btn" id="counterBtn" type="button" title="Abrir índice (tecla G)">1 / 13</button>
+</div>
+
+<div id="hint">
+    <span>Flechas o espacio para avanzar · Tecla G para ver el índice</span>
+</div>
+
+<div id="index-drawer" role="dialog" aria-modal="true" aria-label="Índice de la capacitación">
+    <div class="drawer-box">
+        <div class="drawer-head">
+            <h3>Índice de la capacitación</h3>
+            <button class="drawer-close" id="closeDrawer" type="button">Cerrar</button>
+        </div>
+        <div class="drawer-list" id="drawerList"></div>
+    </div>
+</div>
+
+<!-- ═══ 1 · PORTADA ═══ -->
+<div class="slide active" data-title="Portada">
+    <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+    <div class="grain"></div><div class="vignette"></div>
+    <div class="content narrow" style="text-align: center;">
+        <div class="eyebrow" style="justify-content: center;">Capacitación Equipo Onboarding · AgendaPro</div>
+        <h1 class="cover-title">Cómo acompañar a un cliente con <span class="gradText">Prisma</span></h1>
+        <p class="support" style="margin-left: auto; margin-right: auto;">Guía práctica para destrabar cuentas pequeñas de KAM en autoonboarding y recibir cuentas nuevas de ISR con Prisma.</p>
+        <p style="margin-top: 28px; font-size: 13px; color: var(--text-muted); font-weight: 500;">Basado en la Guía Onboarding Prisma · Actualizado al 4 de diciembre de 2026</p>
+    </div>
+</div>
+
+<!-- ═══ 2 · IDEA CENTRAL Y QUÉ CUENTAS RECIBIMOS ═══ -->
+<div class="slide" data-title="Nuestro foco y cuentas">
+    <div class="glow warm"></div>
+    <div class="grain"></div><div class="vignette"></div>
+    <div class="content">
+        <div class="eyebrow">Por qué estamos aquí</div>
+        <p class="phrase" data-stream style="font-size: clamp(28px, 3.6vw, 42px); margin-bottom: 24px;">Conectar WhatsApp es solo el inicio. Nuestro trabajo es que el cliente <span class="gradText">sepa usar&nbsp;Prisma</span></p>
+        <div class="grid-2">
+            <div class="card peach">
+                <span class="tag orange">Cómo partimos hoy</span>
+                <h3>Cuentas pequeñas de KAM (autoonboarding)</h3>
+                <ul class="list">
+                    <li>Ya usan AgendaPro y se conectan solos con un asistente guiado.</li>
+                    <li><strong>Entramos solo si se traban</strong> o piden ayuda humana.</li>
+                    <li>El aviso llega a <code>#escalamientos-conexion-whatsapp-prisma</code>.</li>
+                </ul>
+            </div>
+            <div class="card brand">
+                <span class="tag purple">Lo que vamos a recibir</span>
+                <h3>Cuentas nuevas de ISR con Prisma</h3>
+                <ul class="list">
+                    <li>Compran AgendaPro + Prisma desde cero.</li>
+                    <li>Dejamos la agenda lista; el cliente hace su <strong>autoonboarding</strong> (apoyamos solo si pide ayuda).</li>
+                    <li>Luego enseñamos Prisma y acompañamos la primera semana.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ═══ 3 · QUÉ ES PRISMA EN SIMPLE ═══ -->
+<div class="slide" data-title="Qué es Prisma (y qué no)">
+    <div class="glow cool"></div>
+    <div class="grain"></div><div class="vignette"></div>
+    <div class="content">
+        <div class="eyebrow">El producto en simple</div>
+        <h2 class="h2">Un asistente de WhatsApp conectado a la agenda real</h2>
+        <p class="lead">Atiende pacientes 24/7 por WhatsApp y trabaja directo sobre AgendaPro.</p>
+        <div class="grid-3">
+            <div class="card">
+                <div class="icon-badge">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                </div>
+                <h3>Atiende y agenda</h3>
+                <p>Responde dudas, lee fotos y PDF y agenda horas reales con la marca <strong>«Agendado por Prisma»</strong>.</p>
+            </div>
+            <div class="card">
+                <div class="icon-badge purple">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                </div>
+                <h3>Aprende del negocio</h3>
+                <p>Usa el historial, la agenda y lo que suban en <strong>Conocimiento</strong>. Siempre manda el precio de la agenda.</p>
+            </div>
+            <div class="card">
+                <div class="icon-badge orange">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+                </div>
+                <h3>Ordena el seguimiento</h3>
+                <p>Deriva casos complejos en <strong>Chats</strong>, mueve pacientes en <strong>Mi embudo</strong> y envía <strong>Automatizaciones</strong>.</p>
+            </div>
+        </div>
+        <div class="callout">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#48566A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+            <div><strong>Qué NO hace Prisma:</strong> no se enciende solo al conectar WhatsApp, no reemplaza a recepción, no inventa precios ni decide indicaciones médicas.</div>
+        </div>
+    </div>
+</div>
+
+<!-- ═══ 4 · EL RECORRIDO EN 5 FASES ═══ -->
+<div class="slide" data-title="Las 5 fases (qué hace quién)">
+    <div class="blob b1"></div><div class="blob b3"></div>
+    <div class="grain"></div><div class="vignette"></div>
+    <div class="content">
+        <div class="eyebrow">El mapa completo</div>
+        <h2 class="h2">5 fases: qué lidera Onboarding y qué hace el cliente solo</h2>
+        <p class="lead">El deber ser es que el cliente avance solo en las fases 2 y 3; Onboarding entra ahí solo si pide ayuda.</p>
+        <div class="grid-5">
+            <div class="phase-card">
+                <div class="phase-top"><span class="phase-num">1</span><span class="phase-owner">Onboarding</span></div>
+                <h3>Preparar</h3>
+                <p>Agenda al día, datos del equipo y requisitos listos.</p>
+            </div>
+            <div class="phase-card self">
+                <div class="phase-top"><span class="phase-num">2</span><span class="phase-owner">Autoonboarding</span></div>
+                <h3>Conectar</h3>
+                <p>El cliente conecta solo. Reunión con Onboarding <strong>solo si pide ayuda</strong>.</p>
+            </div>
+            <div class="phase-card self">
+                <div class="phase-top"><span class="phase-num">3</span><span class="phase-owner">Autoonboarding</span></div>
+                <h3>Dejar listo</h3>
+                <p>El cliente responde Mi agente y prueba en Simulador. Apoyo <strong>si pide ayuda</strong>.</p>
+            </div>
+            <div class="phase-card">
+                <div class="phase-top"><span class="phase-num">4</span><span class="phase-owner">Onboarding</span></div>
+                <h3>Enseñar</h3>
+                <p>Sesión de 60 min donde el cliente maneja Prisma en pantalla.</p>
+            </div>
+            <div class="phase-card">
+                <div class="phase-top"><span class="phase-num">5</span><span class="phase-owner">Onboarding</span></div>
+                <h3>Acompañar</h3>
+                <p>Revisiones día 1, 3 y 7 y paso ordenado a soporte.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ═══ 5 · QUIÉN HACE QUÉ ═══ -->
+<div class="slide" data-title="Reparto de roles">
+    <div class="glow warm"></div>
+    <div class="grain"></div><div class="vignette"></div>
+    <div class="content">
+        <div class="eyebrow">Límites claros</div>
+        <h2 class="h2">No estás solo: así nos repartimos el trabajo</h2>
+        <p class="lead">Conocer el límite de cada rol baja la presión y evita prometer cosas que no dependen de nosotros.</p>
+        <div class="grid-3">
+            <div class="card">
+                <span class="tag ai">Onboarding (tú)</span>
+                <h3>Ordenas, destrabas y enseñas</h3>
+                <ul class="list">
+                    <li>Dejas agenda y requisitos listos antes del autoonboarding.</li>
+                    <li>Acompañas conexión, <strong>Mi agente</strong> o <strong>Simulador</strong> solo si pide ayuda.</li>
+                    <li>Enseñas la plataforma y ordenas pedidos del cliente.</li>
+                </ul>
+            </div>
+            <div class="card">
+                <span class="tag purple">Health (equipo técnico)</span>
+                <h3>Respaldo técnico</h3>
+                <ul class="list">
+                    <li>Acompaña solo al principio mientras el equipo toma soltura.</li>
+                    <li>Resuelve errores de Meta fuera de la guía, resets y ajustes sensibles.</li>
+                    <li>Revisión / OK final antes de encender <em>(por confirmar con Valentina López)</em>.</li>
+                </ul>
+            </div>
+            <div class="card">
+                <span class="tag green">Cliente (el centro)</span>
+                <h3>Se conecta, decide y aprende</h3>
+                <ul class="list">
+                    <li>Hace su autoonboarding (conexión, tarjeta en Meta, Mi agente y pruebas).</li>
+                    <li>Define lo clínico y el tono de su negocio.</li>
+                    <li>Aprieta <strong>Encender</strong> y da comentarios concretos.</li>
+                </ul>
+            </div>
+        </div>
+        <div class="callout warn">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B81D5E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            <div><strong>Regla de oro:</strong> Onboarding nunca promete desarrollos, módulos nuevos ni fechas. Todo pedido se anota con ejemplo y pasa a Health.</div>
+        </div>
+    </div>
+</div>
+
+<!-- ═══ 6 · CUANDO CAE UN AVISO EN SLACK + ERRORES DE META ═══ -->
+<div class="slide" data-title="Casos de autoonboarding y Meta">
+    <div class="glow cool"></div>
+    <div class="grain"></div><div class="vignette"></div>
+    <div class="content">
+        <div class="eyebrow">Lo primero que harás esta semana</div>
+        <h2 class="h2">Cuando cae un aviso en <code>#escalamientos-conexion-whatsapp-prisma</code></h2>
+        <p class="lead">Así se atienden las cuentas que piden ayuda humana en su autoonboarding — y qué hacer si Meta arroja error.</p>
+        <div class="grid-4">
+            <div class="card">
+                <span class="tag purple">Paso 1</span>
+                <h3>Lee antes de escribir</h3>
+                <p>Revisa el aviso en Slack y el link <strong>Ver la sesión en vivo</strong> para saber qué intentó y no hacerle repetir todo.</p>
+            </div>
+            <div class="card">
+                <span class="tag ai">Paso 2</span>
+                <h3>Contiene y frena</h3>
+                <p>Si Meta tiró error, <strong>frenamos</strong>: más de 10 intentos en 72 h bloquean el número por 3 días.</p>
+            </div>
+            <div class="card">
+                <span class="tag orange">Paso 3</span>
+                <h3>Busca en /playbook</h3>
+                <p>Consulta el código o mensaje exacto en <code>/playbook</code> (Cursor) o el <strong>Mapa de fallas Meta</strong>.</p>
+            </div>
+            <div class="card">
+                <span class="tag green">Paso 4</span>
+                <h3>Guía o escala</h3>
+                <p>Si es destrabable, guías en reunión. Si no está en la guía o pide reset, escala a Health con <strong>captura + código + hora</strong>.</p>
+            </div>
+        </div>
+        <div class="callout">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#48566A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+            <div><strong>Solo al principio:</strong> si necesitas respaldo en tus primeras reuniones de conexión, puede acompañarte alguien de Health.</div>
+        </div>
+    </div>
+</div>
+
+<!-- ═══ 7 · SI TE TOCA ACOMPAÑAR UNA CONEXIÓN ═══ -->
+<div class="slide" data-title="Si te toca guiar la conexión">
+    <div class="blob b1"></div><div class="blob b2"></div>
+    <div class="grain"></div><div class="vignette"></div>
+    <div class="content">
+        <div class="eyebrow">Fases 1 y 2 · Preparar y Conectar</div>
+        <h2 class="h2">Si el cliente pide reunión para conectar, este es el orden</h2>
+        <div class="req-strip">
+            <span class="req-pill"><b>Antes confirma:</b> Computador + Chrome</span>
+            <span class="req-pill">WhatsApp Business (chip en celular)</span>
+            <span class="req-pill">Facebook con Control total</span>
+            <span class="req-pill">Tarjeta internacional</span>
+            <span class="req-pill">Documento legal + PIN</span>
+        </div>
+        <div class="step-row">
+            <div class="step-box">
+                <div class="who">1 · Onboarding</div>
+                <h4>Abres y das calma</h4>
+                <p>Recalcas que conectar <strong>no enciende</strong> al agente todavía. Nunca pidas claves ni PIN (se graba).</p>
+            </div>
+            <div class="step-box">
+                <div class="who">2 · Cliente (guías)</div>
+                <h4>Historial, tarjeta y Finalizar</h4>
+                <p>Acepta historial (24 h), escanea QR, <strong>agrega tarjeta en Meta</strong> (obligatorio) y aprieta <strong>Finalizar</strong> (no la X).</p>
+            </div>
+            <div class="step-box opt">
+                <div class="who">3 · Opcional</div>
+                <h4>Permiso a AgendaPro</h4>
+                <p>Invitar a <strong>conexiones@<wbr>agendapro.com</strong> como admin. <strong>Totalmente opcional</strong> (no pasa nada si no se hace).</p>
+            </div>
+            <div class="step-box">
+                <div class="who">4 · Ambos</div>
+                <h4>Prueba y limpieza</h4>
+                <p>Prueban entrada/salida y apagan las <strong>respuestas automáticas nativas de WhatsApp Business</strong>.</p>
+            </div>
+            <div class="step-box">
+                <div class="who">5 · Onboarding</div>
+                <h4>Cierras y registras</h4>
+                <p>Presentas a Sebastián, dejas WA abierto con internet, agendas sesión de uso y anotas en CRM.</p>
+            </div>
+        </div>
+        <div class="callout warn">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B81D5E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            <div><strong>Al terminar:</strong> nadie cambia configuración ni enciende módulos hasta que <strong>Mi agente</strong> termine de armarse con el historial. Si falta un requisito clave el día previo, se reagenda.</div>
+        </div>
+    </div>
+</div>
+
+<!-- ═══ 8 · FASE 3 · DEJAR LISTO ═══ -->
+<div class="slide" data-title="Fase 3 · Dejar listo">
+    <div class="glow warm"></div>
+    <div class="grain"></div><div class="vignette"></div>
+    <div class="content">
+        <div class="eyebrow">Fase 3 · Autoonboarding (apoyo solo si pide ayuda)</div>
+        <h2 class="h2">De Mi agente a apretar Encender</h2>
+        <p class="lead">El cliente completa Mi agente y las pruebas en su autoonboarding. Si pide ayuda, tú lo orientas cuidando estos 4 puntos:</p>
+        <div class="grid-2">
+            <div class="card">
+                <h3>Los 4 hitos antes de encender</h3>
+                <ol class="num-list">
+                    <li><strong>Responder Mi agente:</strong> cuando bajen las preguntas (puede tardar horas), debe apretar <strong>Listo, enviar respuestas</strong>. Lo clínico lo define el centro.</li>
+                    <li><strong>Cargar Equipo:</strong> en <em>Conocimiento › Equipo</em> van los teléfonos del personal para que no sean atendidos como pacientes.</li>
+                    <li><strong>Simulador (datos inventados):</strong> probar los 5 casos base (acepta fotos y PDF) y corregir ahí mismo si falla.</li>
+                    <li><strong>Encender:</strong> validar revisión previa de Health <em>(por confirmar con Valentina López)</em> y el cliente aprieta <strong>Encender</strong>.</li>
+                </ol>
+            </div>
+            <div class="card soft">
+                <h3>Los 5 casos base del Simulador</h3>
+                <table class="clean-table">
+                    <thead><tr><th>Caso</th><th>Qué confirmar</th></tr></thead>
+                    <tbody>
+                        <tr><td>Agendar</td><td>Servicio, profesional, horario y datos</td></tr>
+                        <tr><td>Precio</td><td>Exacto a la agenda (siempre manda)</td></tr>
+                        <tr><td>Cambiar / cancelar</td><td>Sigue la política del centro</td></tr>
+                        <tr><td>Hablar con humano</td><td>Deriva el chat y llega aviso al centro</td></tr>
+                        <tr><td>Urgencia</td><td>Sigue regla del centro sin diagnosticar</td></tr>
+                    </tbody>
+                </table>
+                <p style="margin-top: 10px; font-size: 13px; color: var(--text-muted);">El botón <strong>Encender</strong> se usa una sola vez y oculta el Simulador. Después se pausa/retoma en <em>Configuración › Canales</em>.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ═══ 9 · FASE 4 · ENSEÑAR PRISMA + LO NUEVO ═══ -->
+<div class="slide" data-title="Enseñar Prisma y novedades">
+    <div class="glow aurora"></div>
+    <div class="grain"></div><div class="vignette"></div>
+    <div class="content">
+        <div class="eyebrow">Fase 4 · Sesión de 60 min (actualizado al 4-dic)</div>
+        <h2 class="h2">El cliente comparte pantalla y maneja él</h2>
+        <p class="lead">Muestras una vez y lo repite el cliente. En pantalla siempre manda la versión actual (incluye novedades recientes).</p>
+        <div class="grid-6">
+            <div class="card">
+                <h3>1. Chats</h3>
+                <p>Atender <strong>Requiere atención</strong>, responder desde Chats (no celular); el agente vuelve solo tras 10 min de silencio.</p>
+            </div>
+            <div class="card">
+                <h3>2. Feedback (~1 min)</h3>
+                <p>Marcar <strong>Mala respuesta</strong> con ejemplo. Lo simple se ajusta solo en ~1 min; lo sensible pasa a Health.</p>
+            </div>
+            <div class="card">
+                <h3>3. Mi embudo <span style="color:var(--green-ink);font-size:12px;">· Nuevo</span></h3>
+                <p>Autogestionable: crea columnas y etiquetas desde la tuerca. Columna <strong>Profesionales</strong> en cuentas nuevas.</p>
+            </div>
+            <div class="card">
+                <h3>4. Conocimiento <span style="color:var(--green-ink);font-size:12px;">· Nuevo</span></h3>
+                <p><strong>Documentos</strong> hasta 40.000 caracteres + <strong>Respuestas rápidas</strong> con <code>/</code> (audio, video y PDF).</p>
+            </div>
+            <div class="card">
+                <h3>5. Canales y roles</h3>
+                <p>Pausar/encender canal, horarios y roles leídos desde AgendaPro. Tutores pueden agendar hijos por separado.</p>
+            </div>
+            <div class="card">
+                <h3>6. Pagos y envíos</h3>
+                <p>Revisar audiencia y costo antes de encender <strong>Automatizaciones</strong>. Teleconsulta envía link solo si está <strong>Pagada 100%</strong>.</p>
+            </div>
+        </div>
+        <div class="callout warn">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B81D5E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
+            <div><strong>No prometer aún:</strong> <em>Mi agente conversacional</em> (solo pruebas), permisos por sucursal, Shopify ni envío de exámenes. · <strong>Privacidad:</strong> pausa la grabación si ven chats reales.</div>
+        </div>
+    </div>
+</div>
+
+<!-- ═══ 10 · FASE 5 · PRIMERA SEMANA Y 3 ALERTAS ═══ -->
+<div class="slide" data-title="Primera semana y 3 alertas">
+    <div class="blob b1"></div><div class="blob b3"></div>
+    <div class="grain"></div><div class="vignette"></div>
+    <div class="content">
+        <div class="eyebrow">Fase 5 · Acompañar y evitar incendios</div>
+        <h2 class="h2">Primera semana encendida y 3 cosas que revisar antes de cerrar</h2>
+        <div class="grid-3" style="margin-bottom: 16px;">
+            <div class="card">
+                <span class="tag ai">Día 1</span>
+                <h3>Comprobar respuestas</h3>
+                <p>Probar con datos inventados, revisar primeros chats y confirmar que lleguen avisos de derivación.</p>
+            </div>
+            <div class="card">
+                <span class="tag purple">Día 3</span>
+                <h3>Limpiar detalles</h3>
+                <p>Revisar feedback, chats sin atender y confirmar que ningún profesional sea atendido como paciente.</p>
+            </div>
+            <div class="card">
+                <span class="tag green">Día 7 · Cierre</span>
+                <h3>Validar autonomía</h3>
+                <p>Responde en Chats, usa Mi embudo, sabe pausar al agente y pide ayuda por Soporte o Sebastián.</p>
+            </div>
+        </div>
+        <div class="grid-3">
+            <div class="card rose">
+                <h3>Alerta 1 · Tope de mensajes</h3>
+                <p>Si llega al límite de su plan, <strong>se corta sin avisar</strong>. Mostrarle cómo mirar su consumo en <em>Mi plan</em>.</p>
+            </div>
+            <div class="card peach">
+                <h3>Alerta 2 · Saludo de WhatsApp</h3>
+                <p>Las respuestas nativas de WhatsApp Business cuentan como humano y pausan al agente (causa #1 de «no responde»).</p>
+            </div>
+            <div class="card brand">
+                <h3>Alerta 3 · Citas y Meta</h3>
+                <p>Confirma reservas por el texto <strong>«Agendado por Prisma»</strong>. Cobertura de Meta dura hasta el <strong>31-dic-2026</strong>.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ═══ 11 · CANALES DE AYUDA Y LÍNEAS ROJAS ═══ -->
+<div class="slide" data-title="Ayuda y líneas rojas">
+    <div class="glow cool"></div>
+    <div class="grain"></div><div class="vignette"></div>
+    <div class="content">
+        <div class="eyebrow">Operación diaria</div>
+        <h2 class="h2">Dónde pedir ayuda y 5 líneas rojas</h2>
+        <div class="grid-2">
+            <div class="card">
+                <h3>Mapa rápido de canales</h3>
+                <table class="clean-table">
+                    <tbody>
+                        <tr><td>Error Meta o duda Prisma</td><td><code>/playbook</code> en Cursor o Mapa de fallas Meta</td></tr>
+                        <tr><td>Cliente pide ayuda (auto)</td><td><code>#escalamientos-conexion-whatsapp-prisma</code></td></tr>
+                        <tr><td>Duda interna equipo</td><td><code>#meta-prisma</code> en Slack</td></tr>
+                        <tr><td>Ajuste de una cuenta</td><td>Ticket en Sebastián (<code>571846</code>)</td></tr>
+                        <tr><td>Precio o plan</td><td>Quien vendió (ISR o KAM)</td></tr>
+                    </tbody>
+                </table>
+                <div class="card green" style="padding: 11px 14px; margin-top: 12px;">
+                    <p style="font-size: 13px; color: var(--text-default);"><strong>Buen ticket:</strong> Company ID + qué dijo + qué esperabas + hora del chat. Nunca «responde mal» sin ejemplo.</p>
+                </div>
+            </div>
+            <div class="card soft">
+                <h3>5 cosas que no hacemos nunca</h3>
+                <div class="rule-list">
+                    <div class="rule-row"><span class="rule-x">1</span><div><strong>Prometer fechas o desarrollos</strong> (ni registro automático de pagos).</div></div>
+                    <div class="rule-row"><span class="rule-x">2</span><div><strong>Decidir lo clínico</strong> o escribir precios dentro de Prisma (siempre en la agenda).</div></div>
+                    <div class="rule-row"><span class="rule-x">3</span><div><strong>Pedir claves, PIN o tarjetas</strong> (el cliente escribe solo sin dictar).</div></div>
+                    <div class="rule-row"><span class="rule-x">4</span><div><strong>Probar con pacientes reales</strong> (siempre datos inventados).</div></div>
+                    <div class="rule-row"><span class="rule-x">5</span><div><strong>Escalar por mensaje directo</strong> a ingenieros o encender envíos sin revisar audiencia y costo.</div></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ═══ 12 · PRÁCTICA EN VIVO (INTERACTIVA) ═══ -->
+<div class="slide" data-title="Práctica · 2 casos reales">
+    <div class="glow warm"></div>
+    <div class="grain"></div><div class="vignette"></div>
+    <div class="content">
+        <div class="eyebrow">Apliquemos el criterio · 8 min</div>
+        <h2 class="h2">¿Qué harías tú en estos 2 casos?</h2>
+        <p class="lead">Conversemos primero en grupo y luego revisamos el criterio.</p>
+        <div class="grid-2">
+            <div class="card">
+                <span class="tag orange">Caso A · KAM en autoonboarding</span>
+                <h3>Error en Meta tras 4 intentos</h3>
+                <div class="case-quote">Cae un aviso en <code>#escalamientos-conexion-whatsapp-prisma</code>: el cliente llegó al QR, Meta dice que su Facebook tiene «acceso básico», ya intentó 4 veces seguidas y está frustrado.</div>
+                <button class="reveal-btn" type="button" data-reveal="ansA">Ver criterio</button>
+                <div class="reveal-box" id="ansA">
+                    <ul class="list">
+                        <li><strong>Frenar intentos ya</strong> (evitar el bloqueo de 72 h a los 10 intentos).</li>
+                        <li><strong>Explicar simple:</strong> necesita Control total del portafolio o un reset.</li>
+                        <li><strong>Buscar en <code>/playbook</code></strong>; si requiere reset, escalar a Health con captura + código + hora.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="card">
+                <span class="tag purple">Caso B · Cuenta nueva ISR</span>
+                <h3>Cliente apurado antes de conectar</h3>
+                <div class="case-quote">Un día antes te escribe: «Me conecto desde el celular, usaré tarjeta prepago y te mando mi clave de Facebook y precios nuevos para que los escribas en el agente.»</div>
+                <button class="reveal-btn" type="button" data-reveal="ansB">Ver criterio</button>
+                <div class="reveal-box" id="ansB">
+                    <ul class="list">
+                        <li><strong>Reagendar</strong> hasta tener computador con Chrome y tarjeta de crédito internacional.</li>
+                        <li><strong>No recibir su clave:</strong> el cliente la escribe solo (la reunión se graba).</li>
+                        <li><strong>Precios siempre en la agenda</strong>, nunca escritos en Prisma.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ═══ 13 · CÓMO PARTIMOS ESTA SEMANA ═══ -->
+<div class="slide theme-gradient" data-title="Cómo partimos ahora">
+    <div class="grain"></div><div class="vignette"></div>
+    <div class="content">
+        <div class="eyebrow">Tu camino de arranque</div>
+        <p class="phrase" data-stream>Primero practicas sin riesgo, después acompañas <span class="strong">con&nbsp;respaldo</span></p>
+        <div class="grid-3" style="margin-top: 28px;">
+            <div class="card glass">
+                <span class="tag white">Paso 1 · Estudiar</span>
+                <h3>8 videos + cuenta 367953</h3>
+                <p>Revisa los videos en la Guía Onboarding Prisma y practica cada sección en la cuenta de prueba <strong>367953</strong>.</p>
+            </div>
+            <div class="card glass">
+                <span class="tag white">Paso 2 · Esta semana</span>
+                <h3>Casos de KAM y Sebastián</h3>
+                <p>Apoyamos cuentas pequeñas que pidan ayuda en <strong>#escalamientos-conexion-whatsapp-prisma</strong> (con Health al inicio) y en Sebastián.</p>
+            </div>
+            <div class="card glass">
+                <span class="tag white">Paso 3 · Cuentas completas</span>
+                <h3>Tus primeras 3 cuentas ISR</h3>
+                <p>Acompaña 3 cuentas de inicio a primera semana encendida, apoyándote en <strong>/playbook</strong> y <strong>#meta-prisma</strong>.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+const slides = Array.from(document.querySelectorAll('.slide'));
+let current = 0;
+
+const dotsEl = document.getElementById('dots');
+const drawer = document.getElementById('index-drawer');
+const drawerList = document.getElementById('drawerList');
+const counterBtn = document.getElementById('counterBtn');
+
+slides.forEach((sl, i) => {
+    const dot = document.createElement('button');
+    dot.type = 'button';
+    dot.title = `${i + 1}. ${sl.dataset.title || ''}`;
+    dot.addEventListener('click', (e) => { e.stopPropagation(); showSlide(i); });
+    dotsEl.appendChild(dot);
+
+    const item = document.createElement('button');
+    item.type = 'button';
+    item.className = 'drawer-item';
+    item.innerHTML = `<b>${String(i + 1).padStart(2, '0')}</b><span>${sl.dataset.title || 'Diapositiva ' + (i + 1)}</span>`;
+    item.addEventListener('click', (e) => { e.stopPropagation(); closeDrawer(); showSlide(i); });
+    drawerList.appendChild(item);
+});
+
+// Botones de práctica interactiva
+document.querySelectorAll('.reveal-btn').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const box = document.getElementById(btn.dataset.reveal);
+        const open = box.classList.toggle('open');
+        btn.textContent = open ? 'Ocultar criterio' : 'Ver criterio';
+    });
+});
+
+function updateUI() {
+    dotsEl.querySelectorAll('button').forEach((d, i) => {
+        d.className = i === current ? 'active' : (i < current ? 'past' : '');
+    });
+    drawerList.querySelectorAll('.drawer-item').forEach((it, i) => {
+        it.classList.toggle('current', i === current);
+    });
+    counterBtn.textContent = `${current + 1} / ${slides.length}`;
+}
+
+function splitStream(el) {
+    if (el.dataset.split) return;
+    el.dataset.split = '1';
+    const walk = (node) => {
+        if (node.nodeType === 3) {
+            const parts = node.textContent.split(/(\s+)/);
+            const frag = document.createDocumentFragment();
+            parts.forEach(p => {
+                if (!p) return;
+                if (/^\s+$/.test(p)) frag.appendChild(document.createTextNode(p));
+                else {
+                    const span = document.createElement('span');
+                    span.className = 'w';
+                    span.textContent = p;
+                    frag.appendChild(span);
+                }
+            });
+            node.replaceWith(frag);
+        } else if (node.nodeType === 1) {
+            if (node.classList.contains('gradText')) {
+                node.classList.add('w');
+            } else {
+                Array.from(node.childNodes).forEach(walk);
+            }
+        }
+    };
+    Array.from(el.childNodes).forEach(walk);
+}
+
+let streamTimers = [];
+function runStream(slide) {
+    streamTimers.forEach(clearTimeout);
+    streamTimers = [];
+    slide.querySelectorAll('[data-stream]').forEach(el => {
+        splitStream(el);
+        const words = Array.from(el.querySelectorAll('.w'));
+        words.forEach(w => w.classList.remove('on'));
+        const baseDelay = Number(el.dataset.streamDelay || 80);
+        words.forEach((w, idx) => {
+            streamTimers.push(setTimeout(() => w.classList.add('on'), baseDelay + idx * 55));
+        });
+    });
+}
+
+function showSlide(n) {
+    const next = Math.max(0, Math.min(slides.length - 1, n));
+    slides[current].classList.remove('active');
+    current = next;
+    slides[current].classList.add('active');
+    updateUI();
+    runStream(slides[current]);
+}
+
+function openDrawer() { drawer.classList.add('open'); }
+function closeDrawer() { drawer.classList.remove('open'); }
+
+counterBtn.addEventListener('click', (e) => { e.stopPropagation(); openDrawer(); });
+document.getElementById('closeDrawer').addEventListener('click', closeDrawer);
+drawer.addEventListener('click', (e) => { if (e.target === drawer) closeDrawer(); });
+
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'g' || e.key === 'G') {
+        e.preventDefault();
+        drawer.classList.contains('open') ? closeDrawer() : openDrawer();
+        return;
+    }
+    if (e.key === 'Escape' && drawer.classList.contains('open')) { closeDrawer(); return; }
+    if (drawer.classList.contains('open')) return;
+    if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); showSlide(current + 1); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); showSlide(current - 1); }
+    else if (e.key === 'Home') { e.preventDefault(); showSlide(0); }
+    else if (e.key === 'End') { e.preventDefault(); showSlide(slides.length - 1); }
+});
+
+document.addEventListener('click', (e) => {
+    if (drawer.classList.contains('open')) return;
+    if (e.target.closest('button, a, #header, #index-drawer')) return;
+    const x = e.clientX / window.innerWidth;
+    if (x > 0.35) showSlide(current + 1);
+    else showSlide(current - 1);
+});
+
+let touchX = null;
+document.addEventListener('touchstart', (e) => { touchX = e.touches[0].clientX; }, { passive: true });
+document.addEventListener('touchend', (e) => {
+    if (touchX === null) return;
+    const dx = e.changedTouches[0].clientX - touchX;
+    touchX = null;
+    if (Math.abs(dx) > 45) showSlide(current + (dx < 0 ? 1 : -1));
+});
+
+updateUI();
+runStream(slides[0]);
+</script>
+</body>
+</html>
