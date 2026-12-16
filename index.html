@@ -721,7 +721,7 @@
     <tr><td>133005</td><td>Modo «Integrar número»: «Error al conectar» sin mensaje rojo, o PIN de dos pasos incorrecto (lo ve el equipo técnico)</td><td>Desactivar la verificación en dos pasos y reconectar una vez</td><td><a href="#b12">B12</a></td></tr>
     <tr><td>133008</td><td>Demasiados intentos con el PIN de dos pasos</td><td>Pedir el PIN o que lo desactive el proveedor anterior</td><td><a href="#b12">B12</a></td></tr>
     <tr><td>133010</td><td>Modo «Integrar número»: conectado pero no envía ni recibe (lo ve el equipo técnico)</td><td>Escalar al equipo de Channels. Reconectar no lo arregla</td><td><a href="#d12">D12</a></td></tr>
-    <tr><td>141006 · 131042</td><td>Problema con el método de pago</td><td>No sale nada del negocio, ni las respuestas del agente. Revisar tarjeta, moneda, línea de crédito y Kapso. Escalar ese día</td><td><a href="#c3">C3</a></td></tr>
+    <tr><td>141006 · 131042</td><td>Problema con el método de pago</td><td>No sale nada del negocio, ni las respuestas del agente. Revisar tarjeta, moneda, línea de crédito y Kapso. Si el pago está en orden y las respuestas libres salen, es la variante WA-33: solo Meta la corrige. Escalar ese día</td><td><a href="#c3">C3</a></td></tr>
     <tr><td>131031 · 368</td><td>Bloqueo o restricción de Meta después de conectar</td><td>No tocar nada. Esperar y escalar con capturas</td><td><a href="#d8">D8</a></td></tr>
     <tr><td>141010 · 131000</td><td>Negocio sin verificar o perfil incompleto</td><td>Dice «Bloqueada», pero no es un baneo. Verificar el negocio y completar razón social, país y web</td><td><a href="#verificacion">Verificación</a></td></tr>
     <tr><td>2534023</td><td>No sale la respuesta privada a un comentario (lo ve el equipo técnico)</td><td>Apagar ManyChat u otra automatización de comentarios</td><td><a href="#d10">D10</a></td></tr>
@@ -1029,6 +1029,7 @@
       <li><b>Ojo:</b> desde el 1-oct-2026, con pago atrasado Meta rechaza también las respuestas del agente dentro de las 24 horas. En un caso, 25 de 25 respuestas fallaron en 3 horas mientras salían bien las del celular. Para el comercio se ve como «el agente dejó de contestar».</li>
       <li><b>Efecto dominó:</b> el equipo empieza a contestar a mano y cada mensaje desactiva al agente en ese chat. Con el pago al día, revisar también eso.</li>
       <li><b>Señal técnica:</b> los envíos fallan con <code>131042 BUSINESS_ELIGIBILITY_PAYMENT_ISSUE</code> aunque la conexión siga como disponible.</li>
+      <li><b>Variante con el pago en orden (WA-33, 10-dic):</b> las plantillas fallan con 131042 segundos después de enviarse, el pago está bien (incluida la línea de crédito de Kapso) y las respuestas libres sí salen. Cambiar el medio de pago no sirve: a la cuenta le falta un vínculo de facturación que solo Meta corrige. El equipo técnico abre caso en Direct Support con el código, el phone_number_id, el ID de la cuenta de WhatsApp y un envío fallido con su hora. Los envíos fallidos no se reintentan solos. <i>Escalar a Meta.</i></li>
     </ul>
   </div></details>
 
